@@ -146,6 +146,14 @@ export class Connector {
       const state = await this.read();
       const session = state.sessions[sessionId];
       if (!session) fail('DSH 本地会话不存在。');
+      for (const [id, other] of Object.entries(state.sessions)) {
+        if (other.turn && !other.turn.finished && other.turn.phase === 'prepared' && !other.turn.taskId && (id !== sessionId || other.turn.text !== text)) {
+          // The sending phase is persisted before POST; prepared is proof that this request was never dispatched.
+          other.turn.finished = true;
+          other.turn.phase = 'not-sent';
+          await this.save(state);
+        }
+      }
       const pending = Object.entries(state.sessions).find(([, s]) => s.turn && !s.turn.finished);
       if (pending && pending[0] !== sessionId) fail('另一会话的 DSH 请求仍未结清，请先回读原请求。');
       const wasReloaded = this.reloaded.delete(sessionId);

@@ -75,6 +75,19 @@ test('lost send receipt recovers the exact request without another POST', async 
   assert.equal(f.state.posts, 1);
 });
 
+test('an unsent prepared turn can be superseded without blocking another session', async t => {
+  const f = await fixture(t);
+  const first = await f.session();
+  const state = await f.connector.read();
+  state.sessions[first.sessionId].turn = { requestId: randomUUID(), text: 'never sent', phase: 'prepared', finished: false };
+  await f.connector.save(state);
+  const second = await f.session();
+  await f.connector.prompt(second.sessionId, [{ type: 'text', text: 'new request' }]);
+  assert.equal(f.state.posts, 1);
+  assert.equal(f.state.tasks[0].text, 'new request');
+  assert.equal((await f.connector.read()).sessions[first.sessionId].turn.phase, 'not-sent');
+});
+
 test('duplicate receipts and weak attribution refuse result import', async t => {
   const f = await fixture(t); f.state.drop = true; f.state.duplicate = true;
   const { sessionId } = await f.session();
