@@ -8,6 +8,7 @@
 import type { ProviderDriver } from "../../contracts.ts";
 import { createAcpDriver, type AcpConfig, type AcpSupport } from "./core.ts";
 import { resolveCustomAcpModels } from "./custom-model-catalog.ts";
+import { dshSessions, dshConversationId } from "./dsh-sessions.ts";
 
 const CONFIGURE_HINT =
   'a custom ACP engine needs its command — add "config": { "cli": "<your-agent> acp" } to this instance in config.json, or use Settings → Engines → Set CLI…';
@@ -35,6 +36,8 @@ const base = createAcpDriver(support);
 interface CustomAcpConfig extends AcpConfig {
   /** message-only omits harness persona/context for a connector whose remote session owns its tools and history. Defaults to full. */
   promptMode?: "full" | "message-only";
+  /** Enables the AgentHarbor DSH connector's per-conversation target API. Requires message-only mode. */
+  dshSessionRouting?: boolean;
 }
 
 export const CustomAcpDriver: ProviderDriver<CustomAcpConfig> = {
@@ -44,13 +47,24 @@ export const CustomAcpDriver: ProviderDriver<CustomAcpConfig> = {
     if (!decoded.cli.trim()) throw new Error(CONFIGURE_HINT);
     const option = (raw as Record<string, unknown> | null)?.promptMode;
     if (option !== undefined && option !== "full" && option !== "message-only") throw new Error("promptMode must be full or message-only");
-    return { ...decoded, ...(option === undefined ? {} : { promptMode: option }) };
+    const routing = (raw as Record<string, unknown> | null)?.dshSessionRouting;
+    if (routing !== undefined && typeof routing !== "boolean") throw new Error("dshSessionRouting must be a boolean");
+    if (routing === true && option !== "message-only") throw new Error("DSH session routing requires message-only mode");
+    return { ...decoded, ...(option === undefined ? {} : { promptMode: option }), ...(routing === true ? { dshSessionRouting: true } : {}) };
   },
   async create(input) {
     if (!input.config.cli.trim()) throw new Error(CONFIGURE_HINT);
     // What the person reads names their agent ("My Agent"), never "Custom (ACP)".
     const name = input.displayName?.trim();
-    const instance = await (name ? createAcpDriver({ ...support, displayName: name }) : base).create(input);
+    const instance = await createAcpDriver({ ...support, displayName: name || support.displayName,
+      ...(input.config.dshSessionRouting ? { spawnArgs: (_config, turn) => ["--conversation", dshConversationId(turn.botId ?? "", turn.threadId)] } : {}),
+    }).create(input);
+    if (input.config.dshSessionRouting) {
+      instance.adapter.dshSessions = dshSessions(input.config.cli, { ...process.env, ...input.environment });
+      Object.assign(instance.adapter.capabilities, { dshSessions: true, agentsMcp: false, customMcp: false,
+        computerMcp: false, composioMcp: false, browserMcp: false, dataMcp: false, emailMcp: false,
+        deviceMcp: false, localComputerMcp: false, images: false, modelVariants: false });
+    }
     if (input.config.promptMode === "message-only") {
       const sendTurn = instance.adapter.sendTurn.bind(instance.adapter);
       instance.adapter.sendTurn = turn => sendTurn({ ...turn, text: turn.messageText ?? turn.text, system: undefined, systemStable: undefined, systemVolatile: undefined });

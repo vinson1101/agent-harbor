@@ -245,6 +245,11 @@ export interface TurnStartResult {
 }
 
 export interface ProviderAdapter {
+  /** Desktop DSH target selection, scoped to one AgentHarbor conversation; never sends a model request. */
+  dshSessions?: {
+    list(threadId: string, botId: string): Promise<import("../shared/dsh-sessions.ts").DshSessions>;
+    bind(threadId: string, target: string | null, botId: string): Promise<import("../shared/dsh-sessions.ts").DshSessions>;
+  };
   readonly provider: DriverKind;
   readonly capabilities: {
     sessionModelSwitch: "in-session" | "unsupported";
@@ -275,6 +280,8 @@ export interface ProviderAdapter {
     effortLevels?: readonly EffortLevel[];
     /** The driver validates and applies model-specific variant IDs per session. */
     modelVariants?: boolean;
+    /** The desktop connector exposes existing DSH sessions for this conversation. */
+    dshSessions?: boolean;
     /** The driver keeps a live session and can take a user message mid-turn (steer). */
     queueing?: boolean;
     /** steer() delivers `images` as structured input; requires queueing and nativeImageInput. */

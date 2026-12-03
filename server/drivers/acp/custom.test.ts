@@ -49,6 +49,8 @@ describe("CustomAcpDriver config", () => {
   it("validates an explicit system prompt forwarding choice", () => {
     expect(CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "message-only" }).promptMode).toBe("message-only");
     expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "unknown" })).toThrow(/promptMode/);
+    expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", dshSessionRouting: true })).toThrow(/message-only/);
+    expect(CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "message-only", dshSessionRouting: true }).dshSessionRouting).toBe(true);
   });
 });
 

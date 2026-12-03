@@ -6,7 +6,7 @@ import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(x);
 const hash = x => createHash('sha256').update(x).digest('hex');
 const fail = message => { throw new Error(message); };
@@ -15,6 +15,7 @@ const options = () => ({ configOptions: [{ id: 'model', name: 'DSH 桌面当前�
 export function validateConfig(c) {
   if (!c || !/^http:\/\/127\.0\.0\.1:([1-9]\d{0,4})$/.test(c.baseUrl) || new URL(c.baseUrl).port > 65535) fail('连接器只接受带端口的本机回环地址。');
   for (const key of ['tokenFile', 'stateDir', 'workspace']) if (typeof c[key] !== 'string' || !isAbsolute(c[key]) || c[key].includes('\0')) fail(`连接器 ${key} 必须是绝对路径。`);
+  if (c.conversationId !== undefined && !idOk(c.conversationId)) fail('AgentHarbor 对话编号无效。');
   if (c.sessionId !== undefined && !idOk(c.sessionId)) fail('DSH 会话编号无效。');
   return { ...c, pollMs: Math.max(20, c.pollMs ?? 1500), timeoutMs: Math.max(100, c.timeoutMs ?? 600000) };
 }
@@ -70,6 +71,37 @@ export class Connector {
     return { connected: true, connectorVersion: VERSION, relayVersion: health.version, workspace: this.config.workspace };
   }
 
+  async targets(conversationId = this.config.conversationId) {
+    if (!idOk(conversationId)) fail('AgentHarbor 对话编号无效。');
+    const data = await this.request('/sessions');
+    if (!Array.isArray(data.sessions)) fail('DSH 会话列表无效。');
+    const state = await this.read();
+    const selectedSessionId = state.bindings?.[conversationId] ?? null;
+    return {
+      defaultSessionId: state.remoteSessionId,
+      selectedSessionId,
+      effectiveSessionId: selectedSessionId ?? state.remoteSessionId,
+      pending: Object.values(state.sessions).some(s => s.turn && !s.turn.finished && s.turn.phase !== 'prepared' && (!s.conversationId || s.conversationId === conversationId)),
+      sessions: data.sessions.filter(s => idOk(s.sessionId)).map(s => ({ sessionId: s.sessionId, title: typeof s.title === 'string' ? s.title : '', cwd: typeof s.cwd === 'string' ? s.cwd : '', deliverable: s.deliverable === true, running: s.running === true, ...(typeof s.reason === 'string' ? { reason: s.reason } : {}) })),
+    };
+  }
+
+  async bind(conversationId, target) {
+    if (!idOk(conversationId) || (target !== null && !idOk(target))) fail('会话编号无效。');
+    const unlock = await this.lock();
+    try {
+      const listing = await this.targets(conversationId);
+      if (listing.pending) fail('原 DSH 请求仍待回读，不能切换目标会话。');
+      if (target !== null && !listing.sessions.some(s => s.sessionId === target && s.deliverable)) fail('所选 DSH 会话不存在或不可投递。');
+      const state = await this.read();
+      state.bindings ??= {};
+      if (target === null) delete state.bindings[conversationId];
+      else state.bindings[conversationId] = target;
+      await this.save(state);
+      return { ...listing, selectedSessionId: target, effectiveSessionId: target ?? state.remoteSessionId };
+    } finally { await unlock(); }
+  }
+
   async lock() {
     await mkdir(this.config.stateDir, { recursive: true, mode: 0o700 });
     const path = join(this.config.stateDir, 'writer.lock');
@@ -117,7 +149,7 @@ export class Connector {
 
   validateTask(task, turn, state) {
     if (!idOk(task?.taskId) || task.requestId !== turn.requestId || task.text !== turn.text || !idOk(task.sessionId) ||
-        (state.remoteSessionId ? task.sessionId !== state.remoteSessionId : task.workspace !== this.config.workspace) ||
+        ((turn.remoteSessionId ?? state.remoteSessionId) ? task.sessionId !== (turn.remoteSessionId ?? state.remoteSessionId) : task.workspace !== this.config.workspace) ||
         !['queued', 'running', 'completed', 'failed', 'awaiting-user', 'unknown', 'timeout'].includes(task.status) ||
         !Number.isSafeInteger(task.afterSeq) || task.afterSeq < -1 ||
         (turn.taskId && task.taskId !== turn.taskId) || (turn.afterSeq !== undefined && task.afterSeq !== turn.afterSeq)) fail('DSH 结果与原请求不匹配，未导入。');
@@ -125,7 +157,8 @@ export class Connector {
   }
 
   async recover(turn, state) {
-    const filter = state.remoteSessionId ? 'sessionId=' + encodeURIComponent(state.remoteSessionId) : 'workspace=' + encodeURIComponent(this.config.workspace);
+    const target = turn.remoteSessionId ?? state.remoteSessionId;
+    const filter = target ? 'sessionId=' + encodeURIComponent(target) : 'workspace=' + encodeURIComponent(this.config.workspace);
     const data = await this.request('/tasks?' + filter + '&limit=500');
     if (!Array.isArray(data.tasks)) fail('DSH 任务列表无效。');
     const found = data.tasks.filter(t => t.requestId === turn.requestId);
@@ -146,6 +179,9 @@ export class Connector {
       const state = await this.read();
       const session = state.sessions[sessionId];
       if (!session) fail('DSH 本地会话不存在。');
+      if (session.conversationId && session.conversationId !== this.config.conversationId) fail('DSH 本地会话属于另一个 AgentHarbor 对话。');
+      session.conversationId ??= this.config.conversationId;
+      const target = state.bindings?.[session.conversationId] ?? state.remoteSessionId;
       for (const [id, other] of Object.entries(state.sessions)) {
         if (other.turn && !other.turn.finished && other.turn.phase === 'prepared' && !other.turn.taskId && (id !== sessionId || other.turn.text !== text)) {
           // The sending phase is persisted before POST; prepared is proof that this request was never dispatched.
@@ -157,14 +193,14 @@ export class Connector {
       const pending = Object.entries(state.sessions).find(([, s]) => s.turn && !s.turn.finished);
       if (pending && pending[0] !== sessionId) fail('另一会话的 DSH 请求仍未结清，请先回读原请求。');
       const wasReloaded = this.reloaded.delete(sessionId);
-      if (session.turn?.finished && session.turn.text === text && wasReloaded && session.turn.result) {
+      if (session.turn?.finished && session.turn.text === text && (session.turn.remoteSessionId ?? state.remoteSessionId) === target && wasReloaded && session.turn.result) {
         this.update(sessionId, { sessionUpdate: 'tool_call', toolCallId: session.turn.requestId, title: '已恢复上次完成的 DSH 请求，未重复派发', kind: 'other', status: 'completed' });
         this.text(sessionId, session.turn.result);
         return { stopReason: 'end_turn' };
       }
       if (session.turn && !session.turn.finished && session.turn.text !== text) fail('原 DSH 请求仍待回读，未发送新的消息；请先在原对话重试。');
       if (!session.turn || session.turn.finished) {
-        session.turn = { requestId: randomUUID(), text, startedAt: new Date().toISOString(), phase: 'prepared', finished: false };
+        session.turn = { requestId: randomUUID(), text, startedAt: new Date().toISOString(), phase: 'prepared', finished: false, remoteSessionId: target };
         await this.save(state);
       }
       const turn = session.turn;
@@ -172,24 +208,29 @@ export class Connector {
       pulse = setInterval(() => this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.requestId, title: 'DSH 仍在处理；正在回读同一请求', status: 'in_progress' }), 15000);
       if (turn.phase === 'prepared') {
         await this.check();
+        if (turn.remoteSessionId) {
+          const rows = (await this.request('/sessions')).sessions;
+          if (!Array.isArray(rows) || !rows.some(s => s.sessionId === turn.remoteSessionId && s.deliverable === true)) fail('目标 DSH 会话不可投递；未改投其他会话。');
+        }
         if (abort.signal.aborted) return { stopReason: 'cancelled' };
         // dsh-task-dispatch 0.6.3 does not deduplicate POST /send. Persist before sending; unknown delivery is read back only.
         turn.phase = 'sending';
         await this.save(state);
         try {
-          const receipt = await this.request('/send', { requestId: turn.requestId, text, ...(state.remoteSessionId ? { sessionId: state.remoteSessionId } : { workspace: this.config.workspace }) });
+          const receipt = await this.request('/send', { requestId: turn.requestId, text, ...(turn.remoteSessionId ? { sessionId: turn.remoteSessionId } : { workspace: this.config.workspace }) });
           if (receipt.status !== 'accepted' || receipt.requestId !== turn.requestId || !idOk(receipt.taskId) || !idOk(receipt.sessionId) ||
-              (state.remoteSessionId && receipt.sessionId !== state.remoteSessionId) || !Number.isSafeInteger(receipt.afterSeq) || receipt.afterSeq < -1) fail('DSH 投递回执无效。');
+              (turn.remoteSessionId && receipt.sessionId !== turn.remoteSessionId) || !Number.isSafeInteger(receipt.afterSeq) || receipt.afterSeq < -1) fail('DSH 投递回执无效。');
           turn.taskId = receipt.taskId;
           turn.afterSeq = receipt.afterSeq;
-          state.remoteSessionId = receipt.sessionId;
+          turn.remoteSessionId = receipt.sessionId;
+          if (!state.bindings?.[session.conversationId]) state.remoteSessionId ??= receipt.sessionId;
           turn.phase = 'accepted';
           await this.save(state);
         } catch {
           const recovered = await this.recover(turn, state);
           turn.taskId = recovered.taskId;
           turn.afterSeq = recovered.afterSeq;
-          state.remoteSessionId = recovered.sessionId;
+          turn.remoteSessionId = recovered.sessionId; if (!state.bindings?.[session.conversationId]) state.remoteSessionId ??= recovered.sessionId;
           turn.phase = 'accepted';
           await this.save(state);
         }
@@ -197,7 +238,7 @@ export class Connector {
       if (!turn.taskId) {
         const recovered = await this.recover(turn, state);
         turn.taskId = recovered.taskId; turn.afterSeq = recovered.afterSeq;
-        state.remoteSessionId = recovered.sessionId; turn.phase = 'accepted';
+        turn.remoteSessionId = recovered.sessionId; if (!state.bindings?.[session.conversationId]) state.remoteSessionId ??= recovered.sessionId; turn.phase = 'accepted';
         await this.save(state);
       }
       const deadline = Date.now() + this.config.timeoutMs;
@@ -238,7 +279,7 @@ export class Connector {
       if (this.discovering) this.discovery.add(sessionId);
       else {
         const unlock = await this.lock();
-        try { const state = await this.read(); state.sessions[sessionId] = { createdAt: new Date().toISOString() }; await this.save(state); }
+        try { const state = await this.read(); state.sessions[sessionId] = { createdAt: new Date().toISOString(), conversationId: this.config.conversationId }; await this.save(state); }
         finally { await unlock(); }
       }
       return { sessionId, ...options() };
@@ -262,8 +303,21 @@ async function main() {
   const i = process.argv.indexOf('--config');
   if (i < 0 || !process.argv[i + 1]) fail('请指定 --config 私有配置文件。');
   const config = JSON.parse(await readFile(process.argv[i + 1], 'utf8'));
+  const conversation = process.argv.indexOf('--conversation');
+  if (conversation >= 0) config.conversationId = process.argv[conversation + 1];
   const out = value => process.stdout.write(JSON.stringify(value) + '\n');
   const connector = new Connector(config, out);
+  const sessionApi = process.argv.indexOf('--session-api');
+  if (sessionApi >= 0) {
+    try {
+      const action = process.argv[sessionApi + 1];
+      if (!['list', 'bind'].includes(action)) fail('不支持的会话操作。');
+      const target = process.argv.indexOf('--target');
+      const data = action === 'list' ? await connector.targets() : await connector.bind(config.conversationId, target < 0 ? null : process.argv[target + 1]);
+      out({ ok: true, data });
+    } catch (error) { out({ ok: false, error: error.message }); }
+    return;
+  }
   if (process.argv.includes('--version') || process.argv.includes('--check')) {
     const status = await connector.check();
     console.log(process.argv.includes('--check') ? JSON.stringify(status) : `AgentHarbor DSH connector ${VERSION}`);

@@ -605,6 +605,7 @@ import { createChannelRoutes } from "./routes/channels.ts";
 import { createTaskRoutes } from "./routes/tasks.ts";
 import { createTeamRoutes } from "./routes/teams.ts";
 import { createThreadModelRoutes } from "./routes/thread-models.ts";
+import { createDshSessionRoutes } from "./routes/dsh-sessions.ts";
 import { createUndoRoutes } from "./routes/undo.ts";
 import { createDesktopViewer, desktopViewerUrl } from "./routes/desktop-viewer.ts";
 import { createUpgrades } from "./routes/upgrades.ts";
@@ -12339,6 +12340,14 @@ ROUTES.push(createThreadModelRoutes({
   follow: (botId, threadIds) => store.followBotModel(botId, threadIds, (from, to) => hostedModels?.resetTask(from, to) ?? {}),
   mayChangeModel: (auth) => !CLOUD_HOME || cloudOwnerSession(auth),
   reply: (botId) => publicBot(store.bot(botId)!),
+}));
+ROUTES.push(createDshSessionRoutes({
+  permitted: ownerOrAdmin,
+  adapter: (botId, threadId) => {
+    const bot = store.projectBotForTask(botId, threadId);
+    return bot ? registry.get(bot.modelSelection.instanceId)?.adapter : undefined;
+  },
+  busy: threadBusy,
 }));
 ROUTES.push(createUndoRoutes({
   refusal: (auth, threadId, requestId) => cardAnswerRefusal(auth, threadId, requestId, "allow"),

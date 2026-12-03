@@ -490,6 +490,7 @@ export interface InstanceInfo extends InstanceEndpointInfo {
     images?: boolean;
     effortLevels?: readonly EffortLevel[];
     modelVariants?: boolean;
+    dshSessions?: boolean;
     queueing?: boolean;
     localComputerMcp?: boolean;
     approvalReview?: boolean;

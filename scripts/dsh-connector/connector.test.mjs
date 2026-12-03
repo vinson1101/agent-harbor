@@ -12,7 +12,7 @@ import { Connector, validateConfig } from './connector.mjs';
 
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-connector-test-'));
-  const state = { posts: 0, tasks: [], complete: true, drop: false, duplicate: false, attribution: 'rpc-turn-segment', gets: 0 };
+  const state = { sessions: [{ sessionId: 'desktop-session', title: 'AgentHarbor专用', cwd: '/default', deliverable: true }, { sessionId: 'other-session', title: '另一会话', cwd: '/other', deliverable: true }, { sessionId: 'archived-session', title: '已归档', deliverable: false }], posts: 0, tasks: [], complete: true, drop: false, duplicate: false, attribution: 'rpc-turn-segment', gets: 0 };
   const tokenFile = join(dir, 'token');
   await writeFile(tokenFile, 'synthetic-token', { mode: 0o600 });
   const server = createServer(async (req, res) => {
@@ -20,12 +20,12 @@ async function fixture(t) {
     const url = new URL(req.url, 'http://localhost');
     let data;
     if (url.pathname === '/health') data = { ok: true, name: 'dsh-task-dispatch', version: '0.6.3', auth: 'token' };
-    else if (url.pathname === '/sessions') data = { ok: true, sessions: [{ sessionId: 'desktop-session', deliverable: true }] };
+    else if (url.pathname === '/sessions') data = { ok: true, sessions: state.sessions };
     else if (url.pathname === '/send') {
       const chunks = []; for await (const part of req) chunks.push(part);
       const body = JSON.parse(Buffer.concat(chunks));
       state.posts++;
-      const task = { taskId: 'task-' + randomUUID(), requestId: body.requestId, sessionId: 'desktop-session', workspace: body.workspace ?? null, text: body.text, afterSeq: 5, endSeq: 9, status: 'running', attribution: state.attribution, result: { text: 'DSH reply ' + state.posts } };
+      const task = { taskId: 'task-' + randomUUID(), requestId: body.requestId, sessionId: body.sessionId ?? 'desktop-session', workspace: body.workspace ?? null, text: body.text, afterSeq: 5, endSeq: 9, status: 'running', attribution: state.attribution, result: { text: 'DSH reply ' + state.posts } };
       state.tasks.push(task);
       if (state.duplicate) state.tasks.push({ ...task, taskId: 'task-' + randomUUID() });
       if (state.drop) { res.destroy(); return; }
@@ -168,4 +168,74 @@ test('process death after delivery resumes same task through session/load', asyn
   assert.equal((await b.call('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'crash recovery' }] })).stopReason, 'end_turn');
   assert.equal(f.state.posts, 1);
   const closed = once(b.child, 'exit'); b.child.stdin.end(); await closed;
+});
+
+
+test('per-conversation selection keeps the default, persists and does not forward old history', async t => {
+  const f = await fixture(t);
+  const seed = await f.session();
+  await f.connector.prompt(seed.sessionId, [{ type: 'text', text: 'default seed' }]);
+  const a = new Connector({ ...f.config, conversationId: 'thread-a' });
+  const b = new Connector({ ...f.config, conversationId: 'thread-b' });
+  const selected = await a.bind('thread-a', 'other-session');
+  assert.equal(selected.effectiveSessionId, 'other-session');
+  assert.equal((await b.targets()).effectiveSessionId, 'desktop-session');
+  assert.equal(f.state.posts, 1);
+  const localA = await a.handle('session/new');
+  const localB = await b.handle('session/new');
+  await a.prompt(localA.sessionId, [{ type: 'text', text: 'only A' }]);
+  await b.prompt(localB.sessionId, [{ type: 'text', text: 'only B' }]);
+  assert.deepEqual(f.state.tasks.map(x => [x.sessionId, x.text]), [['desktop-session', 'default seed'], ['other-session', 'only A'], ['desktop-session', 'only B']]);
+  const restarted = new Connector({ ...f.config, conversationId: 'thread-a' });
+  assert.equal((await restarted.targets()).selectedSessionId, 'other-session');
+  await restarted.handle('session/load', localA);
+  await restarted.prompt(localA.sessionId, [{ type: 'text', text: 'only A' }]);
+  assert.equal(f.state.posts, 3);
+  await restarted.bind('thread-a', null);
+  await restarted.handle('session/load', localA);
+  await restarted.prompt(localA.sessionId, [{ type: 'text', text: 'only A' }]);
+  assert.equal(f.state.posts, 4);
+  assert.equal(f.state.tasks.at(-1).sessionId, 'desktop-session');
+  assert.equal((await restarted.read()).remoteSessionId, 'desktop-session');
+});
+
+test('explicit choice before the first default turn cannot replace the default workspace', async t => {
+  const f = await fixture(t);
+  const a = new Connector({ ...f.config, conversationId: 'thread-a' });
+  await a.bind('thread-a', 'other-session');
+  const session = await a.handle('session/new');
+  await a.prompt(session.sessionId, [{ type: 'text', text: 'chosen first' }]);
+  assert.equal((await a.read()).remoteSessionId, null);
+  const original = await f.session();
+  await f.connector.prompt(original.sessionId, [{ type: 'text', text: 'default later' }]);
+  assert.equal(f.state.tasks.at(-1).sessionId, 'desktop-session');
+});
+
+test('invalid or unavailable targets never silently fall back or dispatch a prompt', async t => {
+  const f = await fixture(t);
+  await assert.rejects(f.connector.bind('thread-a', 'missing'), /不可投递/);
+  await assert.rejects(f.connector.bind('thread-a', 'archived-session'), /不可投递/);
+  const a = new Connector({ ...f.config, conversationId: 'thread-a' });
+  await a.bind('thread-a', 'other-session');
+  f.state.sessions = f.state.sessions.filter(x => x.sessionId !== 'other-session');
+  const local = await a.handle('session/new');
+  await assert.rejects(a.prompt(local.sessionId, [{ type: 'text', text: 'do not redirect' }]), /未改投/);
+  assert.equal(f.state.posts, 0);
+  assert.equal((await a.targets()).selectedSessionId, 'other-session');
+});
+
+test('a stopped local wait retains the original target and blocks rebinding until readback', async t => {
+  const f = await fixture(t); f.state.complete = false;
+  const a = new Connector({ ...f.config, conversationId: 'thread-a' });
+  await a.bind('thread-a', 'other-session');
+  const local = await a.handle('session/new');
+  const waiting = a.prompt(local.sessionId, [{ type: 'text', text: 'pending A' }]);
+  while (f.state.gets === 0) await new Promise(r => setTimeout(r, 10));
+  await a.handle('session/cancel', local); await waiting;
+  await assert.rejects(a.bind('thread-a', null), /不能切换/);
+  f.state.complete = true;
+  await a.prompt(local.sessionId, [{ type: 'text', text: 'pending A' }]);
+  assert.equal(f.state.posts, 1);
+  assert.equal(f.state.tasks[0].sessionId, 'other-session');
+  await a.bind('thread-a', null);
 });
