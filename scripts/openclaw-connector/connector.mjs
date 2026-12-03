@@ -4,6 +4,8 @@ import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
 
+export const VERSION = '0.1.0';
+
 export function validateConfig(raw) {
   if (!raw || !/^[a-zA-Z0-9][a-zA-Z0-9.-]*$/.test(raw.host ?? '') ||
       !/^[a-z0-9][a-z0-9_-]*$/.test(raw.agent ?? '') ||
@@ -38,6 +40,7 @@ export function routeMessage(message, config) {
 
 function main() {
   const args = process.argv.slice(2);
+  if (args.includes('--version')) { console.log(`AgentHarbor OpenClaw connector ${VERSION}`); return; }
   const configPath = args[args.indexOf('--config') + 1];
   if (!args.includes('--config') || !configPath) throw new Error('--config is required');
   const config = validateConfig(JSON.parse(readFileSync(configPath, 'utf8')));
@@ -45,8 +48,9 @@ function main() {
     '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3',
     ...(config.sshConfig ? ['-F', config.sshConfig] : []), config.host,
     'env', 'OPENCLAW_HIDE_BANNER=1', 'OPENCLAW_SUPPRESS_NOTES=1', '/usr/local/bin/openclaw'];
-  if (args.includes('--version')) {
-    process.stdout.write(execFileSync('/usr/bin/ssh', [...sshArgs, '--version'], { encoding: 'utf8', timeout: 15000 }));
+  if (args.includes('--check')) {
+    const remoteVersion = execFileSync('/usr/bin/ssh', [...sshArgs, '--version'], { encoding: 'utf8', timeout: 20000 }).trim();
+    console.log(JSON.stringify({ connected: true, connectorVersion: VERSION, remoteVersion, agent: config.agent, workspace: config.workspace }));
     return;
   }
   const child = spawn('/usr/bin/ssh', [...sshArgs, 'acp', '--no-prefix-cwd'], { stdio: ['pipe', 'pipe', 'inherit'] });

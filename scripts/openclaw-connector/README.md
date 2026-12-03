@@ -19,6 +19,8 @@ OpenClaw 2026.8.34 支持 ACP `_meta.sessionKey` 路由。适配器把 AgentHarb
 
 SSH 复用本机原有别名和密钥，启用 BatchMode 与 StrictHostKeyChecking；远端使用自己的 Gateway 认证。审计只记录会话键、方法和提示摘要，不记录正文或密钥。
 
+`--version` 只返回本地适配器版本，避免网络延迟超过宿主的 8 秒版本检查期限。`--config /absolute/config.json --check` 单独通过 SSH 检查远端版本；引擎入口显示可用不等于当前 SSH/Gateway 或模型任务成功。
+
 实例采用 `customAcp`，`config.cli` 为 `node /absolute/connector.mjs --config /absolute/config.json`，`config.promptMode` 为 `message-only`。成员选择 `agent-default` 沿用原 Agent 模型。创建成员时工具设置必须放在请求的 `settings` 内：
 
 ```json
