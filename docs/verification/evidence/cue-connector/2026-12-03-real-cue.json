@@ -1,0 +1,131 @@
+{
+  "code": "eda230ee70537896215d5faa45a85a4e7ae6fe67",
+  "scope": "One original Cue session, text-only synthetic task, disposable AgentHarbor Runtime",
+  "taskService": "2cf8c7c071f964036e488eaa495fdf5cb10c6b87",
+  "atf": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed",
+  "clientSha256": "1419c2fa774ef07778473873e8dcfdc4b65a5a1959d0996a6ada55749ced2e9a",
+  "roundtrip": {
+    "taskId": "T-002",
+    "dispatchId": "8219d643-653a-4a5d-b947-b6488d0fe4da",
+    "deliveryId": "d6815c38-b5d6-4bda-9f6d-d00e4f377d18",
+    "executionId": "8eac704d-d9ce-5ea4-b520-e28b513ee75c",
+    "artifactId": "8bf5e535-fc24-4539-855f-af39cf2c9189",
+    "artifactVersion": 1,
+    "contentDigest": "sha256:643870ab978b4d1a75703d7b8d603f952423dd368c0cbb97bbae27faa1a26f16",
+    "result": "测试编号：AH-CUE-20261203-EDA230E-ONE。日程：周一10:00复核布局；周二14:00核对照明；周三09:00确认通行。",
+    "taskState": "delivered",
+    "dispatchState": "completed",
+    "artifactCount": 1,
+    "discussionCount": 1,
+    "userAcceptanceCount": 0,
+    "operationCounts": {
+      "claim": 1,
+      "create": 1,
+      "messages": 1,
+      "result": 1
+    },
+    "callbackCount": 7,
+    "callbackStatuses": [
+      200,
+      404,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "previousT001Unchanged": true,
+    "requestId": "7c9964de-3863-490e-92b2-40bb09149cc1",
+    "finished": true,
+    "requests": [
+      {
+        "time": "2026-12-03T15:47:42.175Z",
+        "method": "GET",
+        "route": "agent",
+        "status": 200
+      },
+      {
+        "time": "2026-12-03T15:47:42.264Z",
+        "method": "POST",
+        "route": "agent",
+        "status": 404
+      },
+      {
+        "time": "2026-12-03T15:47:42.494Z",
+        "method": "POST",
+        "route": "agent",
+        "status": 200
+      },
+      {
+        "time": "2026-12-03T15:47:42.580Z",
+        "method": "POST",
+        "route": "agent",
+        "status": 200
+      },
+      {
+        "time": "2026-12-03T15:47:50.166Z",
+        "method": "GET",
+        "route": "agent",
+        "status": 200
+      },
+      {
+        "time": "2026-12-03T15:47:50.338Z",
+        "method": "POST",
+        "route": "agent",
+        "status": 200
+      },
+      {
+        "time": "2026-12-03T15:47:50.657Z",
+        "method": "POST",
+        "route": "agent",
+        "status": 200
+      }
+    ],
+    "completedAt": "2026-12-03T15:47:50.655Z"
+  },
+  "runtime": {
+    "threadId": "d5fa97df-5d0b-4a8e-a2ac-595860dba7ea",
+    "marker": "AH-CUE-20261203-EDA230E-ONE",
+    "replyRestoredAfterRestart": true,
+    "status": "passed"
+  },
+  "cueBefore": {
+    "marker": "AH-CUE-20261203-EDA230E-ONE",
+    "triggerEnabled": true,
+    "entryEnabled": true,
+    "revision": 17,
+    "clientDigest": "1419c2fa774ef07778473873e8dcfdc4b65a5a1959d0996a6ada55749ced2e9a",
+    "pythonVersion": "3.12.3",
+    "originalSessionConfirmed": true,
+    "filterUnchanged": true,
+    "runCount": 5,
+    "triggeredCount": 2,
+    "failedCount": 0,
+    "readbackSource": "Cue current original conversation AX response dated 23:43, read after opening/closing profile"
+  },
+  "cueAfter": {
+    "automationRunningCount": 0,
+    "detailedPauseReadback": "pending",
+    "triggerEnabled": null,
+    "entryEnabled": null,
+    "runningCountDoesNotProveDisabled": true
+  },
+  "cleanup": {
+    "temporaryUnitsStopped": true,
+    "portsListening": {
+      "43981": false,
+      "43982": false,
+      "43983": false,
+      "18566": false
+    },
+    "tailnetConfigRestoredExactly": true,
+    "formalGrokPidUnchanged": true,
+    "formalGrokPid": 2877231,
+    "cuePauseReadback": "Profile shows Automations 0 running; this does not establish Trigger or webhook-entry enabled=false. Pause command was submitted; detailed receipt remains unverified due inconsistent native UI state.",
+    "dataPreserved": true,
+    "cueAutomationRunningCount": 0
+  },
+  "realWebhookRequests": 1,
+  "manualProtocolRepairs": 0,
+  "priorCueTransportPilotNotRecounted": true
+}
