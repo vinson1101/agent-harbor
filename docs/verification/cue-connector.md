@@ -25,16 +25,37 @@ Workbench `2cf8c7c` 与 ATF `17b133be`，没有新增第二套业务账本。
 完整隔离证据：[2026-12-03-isolated.json](evidence/cue-connector/2026-12-03-isolated.json)。
 模型调用和真实 Cue Webhook 请求均为 0；这不构成真实平台验收。
 
-## 真实试跑前状态
+## 真实原 Cue 试跑
+
+代码 `eda230ee70537896215d5faa45a85a4e7ae6fe67` 在干净提交后打包，
+于 2026-12-03 北京时间 23:47 完成 **1/1 条真实合成往返**：隔离 AgentHarbor
+原生 Runtime → SSH stdio ACP → VPS Workbench → 原 Cue Webhook → Tailscale
+`/agent` Python 客户端 → 固定成果 → 原 AgentHarbor 会话。
+
+本轮从创建到成果约 38 秒，没有人工修复协议、替换 UUID、重发 Webhook 或
+通过聊天补交成果。实际客户端共 7 次回调：6 次 200、1 次预期的原 claim
+回执 404；没有 401/422。原 Cue 生成一条 discussion 和一份文本成果。
+测试编号与三个时间全部保留，任务为 `delivered`，派发为 `completed`，
+用户验收仍为 0。AgentHarbor 重启后同一会话读回一致。
+
+本轮新增 `T-002`，旧 `T-001` 的任务、操作、派发与事件记录逐项比较未变。
+本轮没有重放真实 Webhook；重复和在途进程恢复使用上述隔离测试，不能算成
+新的真实平台恢复验证。
+
+真实证据：[2026-12-03-real-cue.json](evidence/cue-connector/2026-12-03-real-cue.json)。
+临时运行记录：[Cue 适配试跑](../deployments/2026-12-03-cue-adapter-pilot.md)。
+
+## 与旧试跑的区别
 
 已读取原 Cue 会话的收尾回执：原 `Workbench Task Dispatch` 与 Webhook 入口
 均暂停，revision 14；上轮 5 次入站评估，3 次未通过、2 次触发、0 次失败。
 该回执晚于旧试跑记录中“暂停待确认”的状态。上轮的一份成果是经人工修正完成，
 不能计为本连接器的无人工协议修正验收。
 
-下一关只对已授权的原 Cue 会话发送一条新合成任务，使用固定版本客户端，
-不得把暂时启用变为常驻授权。保留既有 T-001 与正式 Grok 数据，试跑后暂停入口，
-停止本轮临时监听并保存独立结果。
+本轮已使用固定客户端完成新的合成任务；暂时启用不构成常驻授权。
+完成后所有本轮 VPS 临时单元停止、四个临时端口关闭，Tailscale 转发配置
+与之前逐项相同；Cue 配置页显示 Automations `0 running`。详细暂停回执
+仍未读回，`0 running` 不足以证明两个 enabled 开关均关闭。正式 Grok PID 未变，当前日常 AgentHarbor 实例未改配置或安装本适配器。
 
 ## 当前边界
 
