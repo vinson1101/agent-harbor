@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, writeFile, rm, readFile, chmod } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm, readFile, chmod, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -108,6 +108,17 @@ test('private token, loopback route and target binding are enforced', async t =>
   const changed = new Connector({ ...f.config, workspace: join(f.dir, 'other') });
   await assert.rejects(changed.handle('session/load', { sessionId }), /绑定已变化/);
   assert.equal(f.state.posts, 0);
+});
+
+test('installed symlink entry executes the read-only health check', async t => {
+  const f = await fixture(t);
+  const path = join(f.dir, 'config.json'); await writeFile(path, JSON.stringify(f.config));
+  const entry = join(f.dir, 'current.mjs');
+  await symlink(new URL('./connector.mjs', import.meta.url).pathname, entry);
+  const child = spawn(process.execPath, [entry, '--config', path, '--check']);
+  let output = ''; child.stdout.on('data', x => { output += x; }); child.stderr.resume();
+  const [code] = await once(child, 'exit');
+  assert.equal(code, 0); assert.equal(JSON.parse(output).connected, true); assert.equal(f.state.posts, 0);
 });
 
 function client(configFile) {

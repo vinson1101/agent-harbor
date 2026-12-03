@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { constants } from 'node:fs';
+import { constants, realpathSync } from 'node:fs';
 import { mkdir, open, readFile, rename, unlink } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
@@ -276,4 +276,4 @@ async function main() {
   lines.on('close', () => { for (const active of connector.active.values()) active.abort(); });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(() => { console.error('DSH 连接器启动失败，请检查桌面服务及私有配置。'); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main().catch(() => { console.error('DSH 连接器启动失败，请检查桌面服务及私有配置。'); process.exitCode = 1; });
