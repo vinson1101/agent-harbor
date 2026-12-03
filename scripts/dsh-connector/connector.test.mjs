@@ -1,0 +1,146 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { mkdtemp, writeFile, rm, readFile, chmod } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { createInterface } from 'node:readline';
+import { Connector, validateConfig } from './connector.mjs';
+
+async function fixture(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-connector-test-'));
+  const state = { posts: 0, tasks: [], complete: true, drop: false, duplicate: false, attribution: 'rpc-turn-segment', gets: 0 };
+  const tokenFile = join(dir, 'token');
+  await writeFile(tokenFile, 'synthetic-token', { mode: 0o600 });
+  const server = createServer(async (req, res) => {
+    if (req.headers.authorization !== 'Bearer synthetic-token') { res.writeHead(401).end(); return; }
+    const url = new URL(req.url, 'http://localhost');
+    let data;
+    if (url.pathname === '/health') data = { ok: true, name: 'dsh-task-dispatch', version: '0.6.3', auth: 'token' };
+    else if (url.pathname === '/sessions') data = { ok: true, sessions: [{ sessionId: 'desktop-session', deliverable: true }] };
+    else if (url.pathname === '/send') {
+      const chunks = []; for await (const part of req) chunks.push(part);
+      const body = JSON.parse(Buffer.concat(chunks));
+      state.posts++;
+      const task = { taskId: 'task-' + randomUUID(), requestId: body.requestId, sessionId: 'desktop-session', workspace: body.workspace ?? null, text: body.text, afterSeq: 5, endSeq: 9, status: 'running', attribution: state.attribution, result: { text: 'DSH reply ' + state.posts } };
+      state.tasks.push(task);
+      if (state.duplicate) state.tasks.push({ ...task, taskId: 'task-' + randomUUID() });
+      if (state.drop) { res.destroy(); return; }
+      res.statusCode = 202;
+      data = { ok: true, status: 'accepted', taskId: task.taskId, requestId: task.requestId, sessionId: task.sessionId, afterSeq: task.afterSeq };
+    } else if (url.pathname === '/tasks') data = { ok: true, tasks: state.tasks };
+    else if (url.pathname.startsWith('/tasks/')) {
+      state.gets++;
+      const task = state.tasks.find(x => x.taskId === url.pathname.slice(7));
+      data = { ok: true, task: { ...task, status: state.complete ? 'completed' : 'running' } };
+    } else { res.writeHead(404).end(); return; }
+    res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(data));
+  });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  const config = { baseUrl: `http://127.0.0.1:${server.address().port}`, tokenFile, workspace: join(dir, 'workspace'), stateDir: join(dir, 'state'), pollMs: 25, timeoutMs: 3000 };
+  const events = [];
+  const connector = new Connector(config, e => events.push(e));
+  t.after(async () => { server.closeAllConnections(); await new Promise(r => server.close(r)); await rm(dir, { recursive: true, force: true }); });
+  const session = () => connector.handle('session/new');
+  return { dir, state, config, connector, events, session };
+}
+
+test('real protocol flow: discovery sends nothing, two turns and persisted reload', async t => {
+  const f = await fixture(t);
+  await f.connector.handle('initialize', { clientInfo: { name: 'openmausbot-model-discovery' } });
+  const discovery = await f.session();
+  await assert.rejects(f.connector.prompt(discovery.sessionId, [{ type: 'text', text: 'hello' }]), /模型发现/);
+  assert.equal(f.state.posts, 0);
+  await f.connector.handle('initialize', { clientInfo: { name: 'openmausbot' } });
+  const { sessionId } = await f.session();
+  for (const text of ['first', 'second']) assert.equal((await f.connector.prompt(sessionId, [{ type: 'text', text }])).stopReason, 'end_turn');
+  assert.equal(f.state.posts, 2);
+  const stored = JSON.parse(await readFile(join(f.config.stateDir, 'state.json')));
+  assert.equal(stored.remoteSessionId, 'desktop-session');
+  const reopened = new Connector(f.config, e => f.events.push(e));
+  await reopened.handle('session/load', { sessionId });
+  await reopened.prompt(sessionId, [{ type: 'text', text: 'second' }]);
+  assert.equal(f.state.posts, 2);
+  assert.equal(f.events.at(-1).params.update.content.text, 'DSH reply 2');
+});
+
+test('lost send receipt recovers the exact request without another POST', async t => {
+  const f = await fixture(t); f.state.drop = true;
+  const { sessionId } = await f.session();
+  assert.equal((await f.connector.prompt(sessionId, [{ type: 'text', text: 'recover' }])).stopReason, 'end_turn');
+  assert.equal(f.state.posts, 1);
+});
+
+test('duplicate receipts and weak attribution refuse result import', async t => {
+  const f = await fixture(t); f.state.drop = true; f.state.duplicate = true;
+  const { sessionId } = await f.session();
+  await assert.rejects(f.connector.prompt(sessionId, [{ type: 'text', text: 'ambiguous' }]), /无法唯一确认/);
+  await assert.rejects(f.connector.prompt(sessionId, [{ type: 'text', text: 'ambiguous' }]), /无法唯一确认/);
+  assert.equal(f.state.posts, 1);
+  f.state.tasks.pop(); f.state.complete = true; f.state.tasks[0].attribution = 'seq-turn-segment';
+  await assert.rejects(f.connector.prompt(sessionId, [{ type: 'text', text: 'ambiguous' }]), /归属未确认/);
+  assert.equal(f.events.filter(e => e.params.update.sessionUpdate === 'agent_message_chunk').length, 0);
+});
+
+test('Stop stops waiting, preserves remote work and prevents a new different request', async t => {
+  const f = await fixture(t); f.state.complete = false;
+  const { sessionId } = await f.session();
+  const waiting = f.connector.prompt(sessionId, [{ type: 'text', text: 'slow' }]);
+  while (f.state.gets === 0) await new Promise(r => setTimeout(r, 10));
+  await f.connector.handle('session/cancel', { sessionId });
+  assert.equal((await waiting).stopReason, 'cancelled');
+  await assert.rejects(f.connector.prompt(sessionId, [{ type: 'text', text: 'different' }]), /未发送新的消息/);
+  f.state.complete = true;
+  await f.connector.prompt(sessionId, [{ type: 'text', text: 'slow' }]);
+  assert.equal(f.state.posts, 1);
+});
+
+test('private token, loopback route and target binding are enforced', async t => {
+  const f = await fixture(t);
+  assert.throws(() => validateConfig({ ...f.config, baseUrl: 'https://example.com' }));
+  await chmod(f.config.tokenFile, 0o644);
+  await assert.rejects(f.connector.check(), /权限/);
+  await chmod(f.config.tokenFile, 0o600);
+  const { sessionId } = await f.session();
+  const changed = new Connector({ ...f.config, workspace: join(f.dir, 'other') });
+  await assert.rejects(changed.handle('session/load', { sessionId }), /绑定已变化/);
+  assert.equal(f.state.posts, 0);
+});
+
+function client(configFile) {
+  const child = spawn(process.execPath, [new URL('./connector.mjs', import.meta.url).pathname, '--config', configFile], { stdio: ['pipe', 'pipe', 'pipe'] });
+  let sequence = 0;
+  const pending = new Map();
+  createInterface({ input: child.stdout }).on('line', line => {
+    const message = JSON.parse(line); const item = pending.get(message.id);
+    if (item) {
+      pending.delete(message.id);
+      if (message.error) item.reject(new Error(message.error.message));
+      else item.resolve(message.result);
+    }
+  });
+  child.stderr.resume();
+  return { child, call(method, params = {}) { const id = ++sequence; return new Promise((resolve, reject) => { pending.set(id, { resolve, reject }); child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); }); } };
+}
+
+test('process death after delivery resumes same task through session/load', async t => {
+  const f = await fixture(t); f.state.complete = false;
+  const path = join(f.dir, 'config.json'); await writeFile(path, JSON.stringify(f.config));
+  const a = client(path);
+  await a.call('initialize');
+  const { sessionId } = await a.call('session/new');
+  void a.call('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'crash recovery' }] });
+  const deadline = Date.now() + 5000;
+  while (f.state.gets === 0) { assert(Date.now() < deadline); await new Promise(r => setTimeout(r, 10)); }
+  const dead = once(a.child, 'exit'); a.child.kill('SIGKILL'); await dead;
+  f.state.complete = true;
+  const b = client(path);
+  t.after(() => b.child.kill());
+  await b.call('initialize'); await b.call('session/load', { sessionId });
+  assert.equal((await b.call('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'crash recovery' }] })).stopReason, 'end_turn');
+  assert.equal(f.state.posts, 1);
+  const closed = once(b.child, 'exit'); b.child.stdin.end(); await closed;
+});
