@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
+import { WELCOME_VERSION } from '../../electron/onboarding-record.mjs';
 import { launchVerificationServer, verificationServerEnvironment, runControlOmb } from '../control-omb.ts';
 
 const fixture = await launchVerificationServer();
@@ -60,12 +61,14 @@ try {
   const cli = [process.execPath, new URL('./connector.mjs', import.meta.url).pathname, '--config', connectorConfig].map(x => JSON.stringify(x)).join(' ');
   const configPath = join(fixture.info.dataDir, 'config.json');
   const config = JSON.parse(readFileSync(configPath));
+  config.onboarding = { completedAt: new Date().toISOString(), version: WELCOME_VERSION, hintsSeen: ['met-chief-v1'] };
   config.instances.dshConnector = { driver: 'customAcp', displayName: 'DSH 桌面连接器', config: { cli, promptMode: 'message-only', dshSessionRouting: true } };
   writeFileSync(configPath, JSON.stringify(config));
   await start();
   const models = await api('POST', '/api/instances/dshConnector/refresh-models', {});
   const instance = models.instances.find(i => i.instanceId === 'dshConnector');
   assert.equal(instance.snapshot.state, 'available');
+  assert.equal(instance.capabilities.dshSessions, true);
   assert(instance.models.options.some(m => m.id === 'dsh-desktop'));
   assert.equal(evidence.posts, 0);
   const { bot } = await api('POST', '/api/bots', { name: 'DSH 连接器隔离验证', modelSelection: { instanceId: 'dshConnector', model: 'dsh-desktop' }, requireAvailableModel: true });
