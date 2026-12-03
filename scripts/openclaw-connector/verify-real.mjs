@@ -58,6 +58,8 @@ try {
   const { bot } = await api('POST', '/api/bots', { name: 'Pinchymeow', title: '原 OpenClaw · 隔离接入验收',
     modelSelection: { instanceId: 'pinchymeow', model: 'agent-default' }, settings: { toolScope: { allow: ['native:*'] }, approvalMode: 'ask', computer: 'off', browser: false }, requireAvailableModel: true });
   assert.deepEqual(bot.toolScope, { allow: ['native:*'] });
+  const memory = (await api('PATCH', `/api/bots/${bot.id}`, { memoryUpkeep: false })).bot;
+  assert.equal(memory.memoryUpkeep, false);
   evidence.botId = bot.id; save();
   const marker = '紫色风筝和蓝色月亮';
   await turn(bot.id, `这是用户授权的 AgentHarbor 接入验收。虚构故事的标题是《${marker}》，仅在本轮对话记住这个普通标题，不要写入文件或永久记忆，不调用工具，不发送渠道消息。只回复 LINK_OK。`, 'LINK_OK', 'first-real-reply');
