@@ -5,7 +5,8 @@
 //       "config": { "cli": "my-agent acp" } } } }
 // `cli` is the whole command ("npx -y some-agent acp" works). No auth step: the CLI is signed in from
 // a terminal. Model selection uses ACP, never -m on argv, since conventions differ per CLI.
-import { createAcpDriver, type AcpSupport } from "./core.ts";
+import type { ProviderDriver } from "../../contracts.ts";
+import { createAcpDriver, type AcpConfig, type AcpSupport } from "./core.ts";
 import { resolveCustomAcpModels } from "./custom-model-catalog.ts";
 
 const CONFIGURE_HINT =
@@ -31,17 +32,29 @@ const support: AcpSupport = {
 
 const base = createAcpDriver(support);
 
-export const CustomAcpDriver: typeof base = {
+interface CustomAcpConfig extends AcpConfig {
+  /** message-only omits harness persona/context for a connector whose remote session owns its tools and history. Defaults to full. */
+  promptMode?: "full" | "message-only";
+}
+
+export const CustomAcpDriver: ProviderDriver<CustomAcpConfig> = {
   ...base,
   decodeConfig(raw) {
     const decoded = base.decodeConfig(raw);
     if (!decoded.cli.trim()) throw new Error(CONFIGURE_HINT);
-    return decoded;
+    const option = (raw as Record<string, unknown> | null)?.promptMode;
+    if (option !== undefined && option !== "full" && option !== "message-only") throw new Error("promptMode must be full or message-only");
+    return { ...decoded, ...(option === undefined ? {} : { promptMode: option }) };
   },
   async create(input) {
     if (!input.config.cli.trim()) throw new Error(CONFIGURE_HINT);
     // What the person reads names their agent ("My Agent"), never "Custom (ACP)".
     const name = input.displayName?.trim();
-    return (name ? createAcpDriver({ ...support, displayName: name }) : base).create(input);
+    const instance = await (name ? createAcpDriver({ ...support, displayName: name }) : base).create(input);
+    if (input.config.promptMode === "message-only") {
+      const sendTurn = instance.adapter.sendTurn.bind(instance.adapter);
+      instance.adapter.sendTurn = turn => sendTurn({ ...turn, text: turn.messageText ?? turn.text, system: undefined, systemStable: undefined, systemVolatile: undefined });
+    }
+    return instance;
   },
 };

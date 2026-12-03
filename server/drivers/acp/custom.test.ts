@@ -45,6 +45,11 @@ describe("CustomAcpDriver config", () => {
     });
     expect(CustomAcpDriver.install).toBeUndefined();
   });
+
+  it("validates an explicit system prompt forwarding choice", () => {
+    expect(CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "message-only" }).promptMode).toBe("message-only");
+    expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "unknown" })).toThrow(/promptMode/);
+  });
 });
 
 describe("CustomAcpDriver turns (fake CLI)", () => {
@@ -52,13 +57,13 @@ describe("CustomAcpDriver turns (fake CLI)", () => {
   let recorder: EventRecorder;
   let scratch: string;
 
-  const create = async (environment: Record<string, string> = {}) => {
+  const create = async (environment: Record<string, string> = {}, promptMode?: "full" | "message-only") => {
     instance = await CustomAcpDriver.create({
       instanceId: "custom-test",
       displayName: "Custom Test",
       environment,
       enabled: true,
-      config: { cli: FAKE_CLI, fullAuto: false },
+      config: { cli: FAKE_CLI, fullAuto: false, promptMode },
     });
     recorder = recordEvents(instance.adapter);
   };
@@ -98,6 +103,21 @@ describe("CustomAcpDriver turns (fake CLI)", () => {
     const text = recorder.events.find((e) => e.type === "item.completed" && (e as { itemType?: string }).itemType === "assistant_text")!;
     expect((text as { text?: string }).text).toBe("hello from fake acp");
     expect(recorder.events.at(-1)).toMatchObject({ type: "turn.completed", ok: true });
+  });
+
+  it.each([undefined, "message-only"] as const)("forwards system context only when enabled (%s)", async promptMode => {
+    const dump = join(scratch, "prompt");
+    await create({ FAKE_ACP_DUMP: dump, FAKE_ACP_DUMP_PROMPT: "1" }, promptMode);
+    for (const [index, text] of ["You are my quoted example.\n正文", "下一条消息"].entries()) {
+      const { turnId } = await instance.adapter.sendTurn({
+        threadId: "t-forwarding", text: `Harness clock and recall\n\n${text}`, messageText: text, system: "Harness persona and tools",
+        systemStable: "Harness persona", systemVolatile: `Harness tools ${index}`,
+      });
+      await recorder.until(e => e.type === "turn.completed" && e.turnId === turnId);
+      const sent = JSON.parse(readFileSync(`${dump}.prompt.json`, "utf8"))[0].text;
+      if (promptMode === "message-only") expect(sent).toBe(text);
+      else { expect(sent).toContain("Harness"); expect(sent).toContain(text); }
+    }
   });
 
   it("names the person's own agent in what it tells them, never \"Custom (ACP)\"", async () => {

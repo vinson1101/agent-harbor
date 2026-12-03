@@ -29,13 +29,15 @@ AgentHarbor 私有配置中的实例：
 {
   "driver": "customAcp",
   "displayName": "DSH 桌面连接器",
-  "config": { "cli": "node /absolute/connector.mjs --config /absolute/private/config.json" }
+  "config": { "cli": "node /absolute/connector.mjs --config /absolute/private/config.json", "promptMode": "message-only" }
 }
 ```
 
 路径有空格时逐参数引用。模型选择 `dsh-desktop`，界面标签为“沿用 DSH 会话的模型与插件”。同一绑定下多个 AgentHarbor 对话会通向同一个专用 DSH 会话，共享桌面上下文，且同一时刻只允许一个在途请求；需要隔离的成员应使用独立 workspace 和 stateDir。
 
 ## 恢复与边界
+
+- `promptMode: "message-only"` 只对该自定义实例生效。关闭 AgentHarbor 人设、工具和路径说明的转发，连接器本身也不添加前缀；直接对话保留用户正文，去掉时钟、自动回忆和历史重放；房间仍保留发言人上下文。DSH 使用自身会话上下文。其他引擎默认仍转发系统上下文。
 
 - 发出前同步保存 requestId、原文和发送意图。回执丢失时只查询原请求，不再次 POST。结果必须匹配会话、请求、原文、回执位置，并具有 `rpc-turn-segment` 归属；截断或不明确结果拒绝导入。
 - 进程重启可通过 ACP `session/load` 继续回读同一在途请求。内容改变时拒绝覆盖尚未结清的原请求。若原请求已经完成，但恢复后的第一条输入与其完全相同，重放已保存成果并显示恢复提示，不再派发；确需重复执行可新建 AgentHarbor 对话。

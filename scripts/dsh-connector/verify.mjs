@@ -58,7 +58,7 @@ try {
   const cli = [process.execPath, new URL('./connector.mjs', import.meta.url).pathname, '--config', connectorConfig].map(x => JSON.stringify(x)).join(' ');
   const configPath = join(fixture.info.dataDir, 'config.json');
   const config = JSON.parse(readFileSync(configPath));
-  config.instances.dshConnector = { driver: 'customAcp', displayName: 'DSH 桌面连接器', config: { cli } };
+  config.instances.dshConnector = { driver: 'customAcp', displayName: 'DSH 桌面连接器', config: { cli, promptMode: 'message-only' } };
   writeFileSync(configPath, JSON.stringify(config));
   await start();
   const models = await api('POST', '/api/instances/dshConnector/refresh-models', {});
@@ -74,12 +74,14 @@ try {
     const messages = await runControlOmb(['messages', '--bot', bot.id, '--limit', '20', '--url', fixture.info.url]);
     evidence.turns.push({ sent, waited, messages });
     assert(JSON.stringify(messages).includes(`DSH_ISOLATED_REPLY_${evidence.turns.length}`), JSON.stringify(waited));
+    assert.equal(tasks.at(-1).text, text);
   }
   assert.equal(evidence.posts, 2);
   await stop(); await start();
   const afterRestart = await runControlOmb(['messages', '--bot', bot.id, '--limit', '20', '--url', fixture.info.url]);
   assert(JSON.stringify(afterRestart).includes('DSH_ISOLATED_REPLY_2'));
   evidence.restartReadback = true;
+  evidence.exactMessageForwarding = true;
   evidence.instance = { snapshot: instance.snapshot, models: instance.models };
   evidence.fixture = fixture.info;
   evidence.botId = bot.id;

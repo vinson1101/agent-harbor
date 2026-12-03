@@ -128,6 +128,8 @@ export interface SendTurnInput {
   text: string;
   /** The recall block the harness put in front of `text`; it informs this turn only, so a replay can leave it out. */
   recalled?: string;
+  /** Current direct-chat message before harness clock, recall and replay, for connectors whose remote session owns context. */
+  messageText?: string;
   /** Reasserted every turn so a resumed native session cannot keep a stale, more permissive mode. */
   approvalMode?: ApprovalMode;
   /** The conversation's level right now, which the person may change while the turn runs. A driver that gates its own

@@ -58,6 +58,7 @@ test('real protocol flow: discovery sends nothing, two turns and persisted reloa
   const { sessionId } = await f.session();
   for (const text of ['first', 'second']) assert.equal((await f.connector.prompt(sessionId, [{ type: 'text', text }])).stopReason, 'end_turn');
   assert.equal(f.state.posts, 2);
+  assert.deepEqual(f.state.tasks.map(task => task.text), ['first', 'second']);
   const stored = JSON.parse(await readFile(join(f.config.stateDir, 'state.json')));
   assert.equal(stored.remoteSessionId, 'desktop-session');
   const reopened = new Connector(f.config, e => f.events.push(e));

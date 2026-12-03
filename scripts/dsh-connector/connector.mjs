@@ -6,7 +6,7 @@ import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(x);
 const hash = x => createHash('sha256').update(x).digest('hex');
 const fail = message => { throw new Error(message); };
@@ -136,9 +136,7 @@ export class Connector {
   async prompt(sessionId, prompt) {
     if (this.discovery.has(sessionId)) fail('模型发现会话不接收任务。');
     if (!idOk(sessionId) || !Array.isArray(prompt) || !prompt.length || prompt.some(b => b.type !== 'text' || typeof b.text !== 'string')) fail('DSH 连接器目前只接受文本；附件请在 DSH 中处理。');
-    const incoming = prompt.map(b => b.text).join('\n');
-    if (!incoming.trim()) fail('DSH 消息为空。');
-    const text = '这是一条从 AgentHarbor 转交给专用 DSH 桌面会话的请求。请使用 DSH 自身配置的模型、工具和审批；下文客户端描述的 MCP 工具没有通过此连接器提供。\n\n' + incoming;
+    const text = prompt.map(b => b.text).join('\n');
     if (!text.trim() || text.length > 50000 || !text.isWellFormed()) fail('DSH 消息为空或超过 50000 字符。');
     const unlock = await this.lock();
     const abort = new AbortController();

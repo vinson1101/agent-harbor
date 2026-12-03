@@ -8431,6 +8431,7 @@ async function beginTurn(
         botId: bot.id,
         startupRecovery,
         text: withTurnClock(clock, withRecalled(recalled, attachmentsForBox(dispatchContext.turnText, cwd) + shareNote.text + devsReports.note(threadId, Boolean(integrations.agents)))),
+        messageText: attachmentsForBox(userTurnText, cwd),
         ...(recalled ? { recalled } : {}),
         images: dispatchContext.images,
         approvalMode: approvalModeForTurn(bot, commsDepth > 0, threadId),
