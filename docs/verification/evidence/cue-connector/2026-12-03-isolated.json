@@ -1,0 +1,501 @@
+{
+  "mode": "isolated AgentHarbor custom ACP / Workbench / ATF / substitute Cue",
+  "pins": {
+    "workbench": "2cf8c7c071f964036e488eaa495fdf5cb10c6b87",
+    "atf": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed"
+  },
+  "remoteCueRequests": 0,
+  "modelRequests": 0,
+  "commands": [
+    [
+      "send",
+      "--bot",
+      "ee1de2e5-d289-475b-adb9-8c7376e22957",
+      "--text",
+      "CUE_RUNTIME_INPUT\n第二行  保留 Unicode 😀、引号 \"原话\" 和内部空格。",
+      "--url",
+      "http://127.0.0.1:21378"
+    ],
+    [
+      "messages",
+      "--thread",
+      "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "--limit",
+      "20",
+      "--url",
+      "http://127.0.0.1:21378"
+    ],
+    [
+      "wait",
+      "--thread",
+      "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "--for",
+      "turn",
+      "--timeout",
+      "30",
+      "--url",
+      "http://127.0.0.1:21378"
+    ],
+    [
+      "messages",
+      "--thread",
+      "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "--limit",
+      "20",
+      "--url",
+      "http://127.0.0.1:21378"
+    ],
+    [
+      "messages",
+      "--thread",
+      "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "--limit",
+      "20",
+      "--url",
+      "http://127.0.0.1:21378"
+    ]
+  ],
+  "discovery": {
+    "snapshot": {
+      "state": "available",
+      "version": "AgentHarbor Cue connector 0.1.0",
+      "authenticated": true
+    },
+    "models": {
+      "default": "agent-default",
+      "options": [
+        {
+          "id": "agent-default",
+          "label": "Agent default",
+          "custom": true
+        },
+        {
+          "id": "cue-session",
+          "label": "沿用 Cue 会话的模型与工具",
+          "custom": true
+        }
+      ]
+    },
+    "writes": 0,
+    "wakes": 0
+  },
+  "turn": {
+    "sent": {
+      "success": true,
+      "botId": "ee1de2e5-d289-475b-adb9-8c7376e22957",
+      "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "messageId": "d26f36ee-6f0d-42f3-964b-8b609bcd4e4f",
+      "at": 1796311960433
+    },
+    "beforeResult": {
+      "bot": {
+        "id": "ee1de2e5-d289-475b-adb9-8c7376e22957",
+        "name": "Cue 隔离验证",
+        "title": "",
+        "description": "",
+        "section": null,
+        "chiefOfStaff": false,
+        "modelSelection": {
+          "instanceId": "cueConnector",
+          "model": "cue-session"
+        },
+        "busy": true,
+        "waitingForTeammates": false,
+        "activity": "working",
+        "unread": false,
+        "activeTaskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+        "tasks": [
+          {
+            "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+            "title": "CUE_RUNTIME_INPUT",
+            "createdAt": 1796311960388,
+            "busy": true,
+            "waitingForTeammates": false,
+            "activity": "working",
+            "modelSelection": {
+              "instanceId": "cueConnector",
+              "model": "cue-session"
+            },
+            "active": true
+          }
+        ]
+      },
+      "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "messages": [
+        {
+          "id": "3facd3dd-0d0f-439f-b846-5a0b41afacbd",
+          "at": 1796311960406,
+          "role": "bot",
+          "kind": "text",
+          "text": "Hi, I'm Cue 隔离验证. What would you like me to do?"
+        },
+        {
+          "id": "d26f36ee-6f0d-42f3-964b-8b609bcd4e4f",
+          "at": 1796311960433,
+          "role": "user",
+          "kind": "text",
+          "text": "CUE_RUNTIME_INPUT\n第二行  保留 Unicode 😀、引号 \"原话\" 和内部空格。"
+        },
+        {
+          "id": "718fd566-ef7d-464c-b894-bedf615c1fcf",
+          "at": 1796311960646,
+          "role": "bot",
+          "kind": "activity",
+          "tool": {
+            "name": "Cue：投递并等待真实成果"
+          }
+        }
+      ],
+      "hasMore": false
+    },
+    "acceptedWebhookHttpStatus": 202,
+    "workbenchResult": {
+      "taskId": "T-001",
+      "deliveryId": "4fb2b99f-b09d-4912-997b-8f20d88b9533",
+      "dispatchId": "876304ad-d455-437a-adc7-64cdbf320911",
+      "executionId": "753efe56-f1e9-579d-8f18-e53c6600171c",
+      "artifactId": "e6ec9a2f-165c-4662-a1c4-e3cdf9dab1af",
+      "artifactVersion": 1,
+      "contentDigest": "sha256:0224c7f68d803e688a26d2a53932a955cb3cf32986ecd0d74045666eaad7b99f",
+      "inputDigest": "sha256:8c159031b297e3468cdefdc78db07b734b03524668a322200df684c8f28efaa4",
+      "reference": "mention://workbench.artifact/e6ec9a2f-165c-4662-a1c4-e3cdf9dab1af?artifactVersion=1&contentDigest=sha256%3A0224c7f68d803e688a26d2a53932a955cb3cf32986ecd0d74045666eaad7b99f&repositoryId=cue-fixture&taskId=T-001",
+      "userAcceptance": "pending",
+      "cueClient": {
+        "prepared": 4,
+        "submitted": 7,
+        "actions": [
+          "GET",
+          "get_request",
+          "claim_task",
+          "read_material",
+          "GET",
+          "post_message",
+          "submit_result"
+        ],
+        "duplicateRequests": 0,
+        "duplicateWrites": 0
+      }
+    },
+    "waited": {
+      "status": "settled",
+      "state": "idle",
+      "targetType": "bot",
+      "targetId": "ee1de2e5-d289-475b-adb9-8c7376e22957",
+      "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "target": {
+        "id": "ee1de2e5-d289-475b-adb9-8c7376e22957",
+        "name": "Cue 隔离验证",
+        "title": "",
+        "description": "",
+        "section": null,
+        "chiefOfStaff": false,
+        "modelSelection": {
+          "instanceId": "cueConnector",
+          "model": "cue-session"
+        },
+        "busy": false,
+        "waitingForTeammates": false,
+        "activity": "idle",
+        "unread": true,
+        "activeTaskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+        "tasks": [
+          {
+            "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+            "title": "CUE_RUNTIME_INPUT",
+            "createdAt": 1796311960388,
+            "busy": false,
+            "waitingForTeammates": false,
+            "activity": "idle",
+            "modelSelection": {
+              "instanceId": "cueConnector",
+              "model": "cue-session"
+            },
+            "active": true,
+            "usage": {
+              "input": 0,
+              "output": 0,
+              "costUsd": null,
+              "turns": 1,
+              "lastTurn": {
+                "input": 0,
+                "output": 0,
+                "costUsd": null
+              }
+            }
+          }
+        ]
+      },
+      "messages": [
+        {
+          "id": "3facd3dd-0d0f-439f-b846-5a0b41afacbd",
+          "at": 1796311960406,
+          "role": "bot",
+          "kind": "text",
+          "text": "Hi, I'm Cue 隔离验证. What would you like me to do?"
+        },
+        {
+          "id": "d26f36ee-6f0d-42f3-964b-8b609bcd4e4f",
+          "at": 1796311960433,
+          "role": "user",
+          "kind": "text",
+          "text": "CUE_RUNTIME_INPUT\n第二行  保留 Unicode 😀、引号 \"原话\" 和内部空格。"
+        },
+        {
+          "id": "718fd566-ef7d-464c-b894-bedf615c1fcf",
+          "at": 1796311960646,
+          "role": "bot",
+          "kind": "activity",
+          "tool": {
+            "name": "Cue：投递并等待真实成果",
+            "ok": true
+          }
+        },
+        {
+          "id": "51a9587c-d25e-4e56-9fc0-7793482dcaa1",
+          "at": 1796311961695,
+          "role": "bot",
+          "kind": "text",
+          "text": "CUE_FIXTURE_RESULT\n合成回执：保留 \"原话\" 😀。"
+        },
+        {
+          "id": "78745e31-f1e0-49d4-9900-f29d5f8d510c",
+          "at": 1796311961706,
+          "role": "bot",
+          "kind": "digest",
+          "text": "[digest] · tools: Cue：投递并等待真实成果 ×1 (from tool previews) · reply: CUE_FIXTURE_RESULT 合成回执：保留 \"原话\" 😀。"
+        }
+      ],
+      "hasMore": false,
+      "job": {
+        "threadId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+        "scope": "turn",
+        "since": 1796311961947,
+        "now": 1796311961947,
+        "state": "idle",
+        "reason": "Nothing is running in this conversation",
+        "version": "moAWUhmce_yGnJ2A",
+        "conversation": {
+          "kind": "bot",
+          "busy": false,
+          "activity": "idle",
+          "queued": 0
+        },
+        "roots": [],
+        "nodes": [],
+        "hidden": 0,
+        "counts": {
+          "queued": 0,
+          "running": 0,
+          "waiting": 0,
+          "needsInput": 0,
+          "completed": 0,
+          "failed": 0,
+          "cancelled": 0
+        },
+        "needsInput": []
+      }
+    },
+    "messages": {
+      "bot": {
+        "id": "ee1de2e5-d289-475b-adb9-8c7376e22957",
+        "name": "Cue 隔离验证",
+        "title": "",
+        "description": "",
+        "section": null,
+        "chiefOfStaff": false,
+        "modelSelection": {
+          "instanceId": "cueConnector",
+          "model": "cue-session"
+        },
+        "busy": false,
+        "waitingForTeammates": false,
+        "activity": "idle",
+        "unread": true,
+        "activeTaskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+        "tasks": [
+          {
+            "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+            "title": "CUE_RUNTIME_INPUT",
+            "createdAt": 1796311960388,
+            "busy": false,
+            "waitingForTeammates": false,
+            "activity": "idle",
+            "modelSelection": {
+              "instanceId": "cueConnector",
+              "model": "cue-session"
+            },
+            "active": true,
+            "usage": {
+              "input": 0,
+              "output": 0,
+              "costUsd": null,
+              "turns": 1,
+              "lastTurn": {
+                "input": 0,
+                "output": 0,
+                "costUsd": null
+              }
+            }
+          }
+        ]
+      },
+      "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "messages": [
+        {
+          "id": "3facd3dd-0d0f-439f-b846-5a0b41afacbd",
+          "at": 1796311960406,
+          "role": "bot",
+          "kind": "text",
+          "text": "Hi, I'm Cue 隔离验证. What would you like me to do?"
+        },
+        {
+          "id": "d26f36ee-6f0d-42f3-964b-8b609bcd4e4f",
+          "at": 1796311960433,
+          "role": "user",
+          "kind": "text",
+          "text": "CUE_RUNTIME_INPUT\n第二行  保留 Unicode 😀、引号 \"原话\" 和内部空格。"
+        },
+        {
+          "id": "718fd566-ef7d-464c-b894-bedf615c1fcf",
+          "at": 1796311960646,
+          "role": "bot",
+          "kind": "activity",
+          "tool": {
+            "name": "Cue：投递并等待真实成果",
+            "ok": true
+          }
+        },
+        {
+          "id": "51a9587c-d25e-4e56-9fc0-7793482dcaa1",
+          "at": 1796311961695,
+          "role": "bot",
+          "kind": "text",
+          "text": "CUE_FIXTURE_RESULT\n合成回执：保留 \"原话\" 😀。"
+        },
+        {
+          "id": "78745e31-f1e0-49d4-9900-f29d5f8d510c",
+          "at": 1796311961706,
+          "role": "bot",
+          "kind": "digest",
+          "text": "[digest] · tools: Cue：投递并等待真实成果 ×1 (from tool previews) · reply: CUE_FIXTURE_RESULT 合成回执：保留 \"原话\" 😀。"
+        }
+      ],
+      "hasMore": false
+    }
+  },
+  "afterRestart": {
+    "bot": {
+      "id": "ee1de2e5-d289-475b-adb9-8c7376e22957",
+      "name": "Cue 隔离验证",
+      "title": "",
+      "description": "",
+      "section": null,
+      "chiefOfStaff": false,
+      "modelSelection": {
+        "instanceId": "cueConnector",
+        "model": "cue-session"
+      },
+      "busy": false,
+      "waitingForTeammates": false,
+      "activity": "idle",
+      "unread": true,
+      "activeTaskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+      "tasks": [
+        {
+          "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+          "title": "CUE_RUNTIME_INPUT",
+          "createdAt": 1796311960388,
+          "busy": false,
+          "waitingForTeammates": false,
+          "activity": "idle",
+          "modelSelection": {
+            "instanceId": "cueConnector",
+            "model": "cue-session"
+          },
+          "active": true,
+          "usage": {
+            "input": 0,
+            "output": 0,
+            "costUsd": null,
+            "turns": 1,
+            "lastTurn": {
+              "input": 0,
+              "output": 0,
+              "costUsd": null
+            }
+          }
+        }
+      ]
+    },
+    "taskId": "962ba2e9-3f0f-4a91-82fe-bdba5ae645af",
+    "messages": [
+      {
+        "id": "3facd3dd-0d0f-439f-b846-5a0b41afacbd",
+        "at": 1796311960406,
+        "role": "bot",
+        "kind": "text",
+        "text": "Hi, I'm Cue 隔离验证. What would you like me to do?"
+      },
+      {
+        "id": "d26f36ee-6f0d-42f3-964b-8b609bcd4e4f",
+        "at": 1796311960433,
+        "role": "user",
+        "kind": "text",
+        "text": "CUE_RUNTIME_INPUT\n第二行  保留 Unicode 😀、引号 \"原话\" 和内部空格。"
+      },
+      {
+        "id": "718fd566-ef7d-464c-b894-bedf615c1fcf",
+        "at": 1796311960646,
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "Cue：投递并等待真实成果",
+          "ok": true
+        }
+      },
+      {
+        "id": "51a9587c-d25e-4e56-9fc0-7793482dcaa1",
+        "at": 1796311961695,
+        "role": "bot",
+        "kind": "text",
+        "text": "CUE_FIXTURE_RESULT\n合成回执：保留 \"原话\" 😀。"
+      },
+      {
+        "id": "78745e31-f1e0-49d4-9900-f29d5f8d510c",
+        "at": 1796311961706,
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · tools: Cue：投递并等待真实成果 ×1 (from tool previews) · reply: CUE_FIXTURE_RESULT 合成回执：保留 \"原话\" 😀。"
+      }
+    ],
+    "hasMore": false
+  },
+  "workbenchWrites": [
+    {
+      "method": "POST",
+      "path": "/v1/tasks",
+      "key": "2881c2e6-80be-4106-a6fa-c720e554b351-create",
+      "status": 201,
+      "dropped": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/tasks/T-001/dispatch",
+      "key": "2881c2e6-80be-4106-a6fa-c720e554b351-dispatch",
+      "status": 200,
+      "dropped": true
+    }
+  ],
+  "recoveryLookups": [
+    {
+      "method": "GET",
+      "path": "/v1/requests/2881c2e6-80be-4106-a6fa-c720e554b351-create?action=create"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/requests/2881c2e6-80be-4106-a6fa-c720e554b351-dispatch?action=dispatch"
+    }
+  ],
+  "wakes": 1,
+  "runtimeLog": "/var/folders/5q/h4dgdcsj3h126lc0bk8q_n740000gn/T/openmausbot-verification-evidence/server-1796311957565-1648.log"
+}
