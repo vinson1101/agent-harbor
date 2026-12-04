@@ -6,9 +6,10 @@ import { isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
-import { parsePeerCall, peerContext, peerInstructions } from './peer-protocol.mjs';
+import { peerContext, peerInstructions } from '../agent-peer/protocol.mjs';
+import { settlePeerResult, createPeerRpc, PeerError } from '../agent-peer/turn.mjs';
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.3.0';
 const id = x => typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
 const digest = x => 'sha256:' + createHash('sha256').update(x).digest('hex');
 const fail = code => { throw new ConnectorError(code); };
@@ -127,7 +128,7 @@ export class Connector {
       // Persist before a possible write. A restart or lost response may only query this original key.
       op.phase = 'sending'; await this.save(state);
       try { op.receipt = await this.request(path, op.payload, op.key); }
-      catch (error) { op.lastError = { code: error instanceof ConnectorError ? error.code : 'TRANSPORT_UNKNOWN', ...(error.status ? { status: error.status } : {}) }; await this.save(state); }
+      catch (error) { op.lastError = { code: error instanceof PeerError ? error.message : error instanceof ConnectorError ? error.code : 'TRANSPORT_UNKNOWN', ...(error.status ? { status: error.status } : {}) }; await this.save(state); }
     }
     if (!op.receipt || op.receipt.state !== 'completed') {
       try { op.receipt = await this.request(`/v1/requests/${op.key}?action=${action}`); }
@@ -240,27 +241,7 @@ export class Connector {
         const task = await this.task(turn);
         if (task.dispatch.state === 'completed') {
           turn.result = await this.result(turn, task);
-          let args;
-          try { args = parsePeerCall(turn.result.text, turn.peerContext); } catch { fail('PEER_ARTIFACT_REFUSED'); }
-          if (args) {
-            if (!this.callPeer || !this.peerContexts.has(sessionId)) fail('PEER_CONTEXT_UNAVAILABLE');
-            if (turn.peerCall?.phase === 'sending') fail('PEER_RECEIPT_UNKNOWN_NO_RESEND');
-            if (!turn.peerCall) {
-              turn.peerCall = { phase: 'sending', arguments: args, requestId: randomUUID() };
-              await this.save(state);
-              this.update(sessionId, { sessionUpdate: 'tool_call', toolCallId: turn.peerCall.requestId, kind: 'other', title: 'coordinate_bots：David 请求 DSH 协作', status: 'in_progress', rawInput: args });
-              turn.peerCall.receipt = await this.callPeer({ sessionId, nonce: this.peerContexts.get(sessionId).nonce, requestId: turn.peerCall.requestId, arguments: args });
-              turn.peerCall.phase = 'received'; await this.save(state);
-            }
-            const receipt = turn.peerCall.receipt;
-            let body;
-            try { body = JSON.parse(receipt.content.filter(part => part.type === 'text').map(part => part.text).join('\n')); } catch { fail('PEER_RECEIPT_INVALID'); }
-            if (receipt.isError || body.error || !body.receipts?.some(item => item.botId === args.bot_ids[0] && ['queued', 'injected'].includes(item.outcome) && item.requestId)) fail('PEER_DELIVERY_NOT_CONFIRMED');
-            turn.finished = true; await this.save(state);
-            this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.peerCall.requestId, title: 'DSH 已接收；原生任务树等待结果后续接 David', status: 'completed', rawOutput: body });
-            this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.id, title: `${turn.taskId}：David 协作请求已验证并交给原生任务树`, status: 'completed' });
-            return { stopReason: 'end_turn' };
-          }
+          if (await settlePeerResult({ state, turn, sessionId, context: this.peerContexts.get(sessionId), callPeer: this.callPeer, save: value => this.save(value), update: value => this.update(sessionId, value), callerName: 'David' })) return { stopReason: 'end_turn' };
           turn.finished = true; await this.save(state);
           this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.id, title: `${turn.taskId}：David 成果已核对，待用户验收`, status: 'completed' });
           this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
@@ -313,34 +294,23 @@ async function main() {
   if (i < 0 || !process.argv[i + 1]) fail('CONFIG_REQUIRED');
   const config = JSON.parse(await privateRead(process.argv[i + 1]));
   const out = value => process.stdout.write(JSON.stringify(value) + '\n');
-  const pending = new Map();
-  const callPeer = params => new Promise((resolve, reject) => {
-    const id = 'peer-' + params.requestId;
-    const timer = setTimeout(() => { pending.delete(id); reject(new ConnectorError('PEER_RECEIPT_UNKNOWN_NO_RESEND')); }, 45000);
-    pending.set(id, { resolve, reject, timer });
-    out({ jsonrpc: '2.0', id, method: 'agentharbor/coordinate_bots', params });
-  });
-  const connector = new Connector(config, out, callPeer);
+  const peerRpc = createPeerRpc(out);
+  const connector = new Connector(config, out, params => peerRpc.call(params));
   if (process.argv.includes('--check')) { out(await connector.check()); return; }
   const lines = createInterface({ input: process.stdin });
   lines.on('line', line => {
     let m;
     try { if (line.length > 65536) fail('ACP_REQUEST_TOO_LARGE'); m = JSON.parse(line); }
     catch { out({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'INVALID_ACP_REQUEST' } }); return; }
-    if (!m.method && pending.has(m.id)) {
-      const wait = pending.get(m.id); pending.delete(m.id); clearTimeout(wait.timer);
-      if (m.error) wait.reject(new ConnectorError('PEER_RECEIPT_UNKNOWN_NO_RESEND')); else wait.resolve(m.result);
-      return;
-    }
+    if (peerRpc.receive(m)) return;
     Promise.resolve().then(() => connector.handle(m.method, m.params)).then(
       result => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, result }); },
-      error => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, error: { code: -32000, message: error instanceof ConnectorError ? error.code : 'CONNECTOR_STORAGE_OR_PROTOCOL_ERROR' } }); },
+      error => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, error: { code: -32000, message: error instanceof PeerError ? error.message : error instanceof ConnectorError ? error.code : 'CONNECTOR_STORAGE_OR_PROTOCOL_ERROR' } }); },
     );
   });
   lines.on('close', () => {
     for (const abort of connector.active.values()) abort.abort();
-    for (const wait of pending.values()) { clearTimeout(wait.timer); wait.reject(new ConnectorError('PEER_RECEIPT_UNKNOWN_NO_RESEND')); }
-    pending.clear();
+    peerRpc.close();
   });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main().catch(() => { console.error('David connector could not start; check private config and local task service.'); process.exitCode = 1; });

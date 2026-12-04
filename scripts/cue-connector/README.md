@@ -1,5 +1,11 @@
 # Cue original-session connector (bounded text tasks)
 
+Version 0.3.0 integrates the [shared peer capability](../agent-peer/README.md).
+Its code and isolated native Runtime checks do not enable a deployed Cue
+Routine automatically. The production boundary below stays in effect until
+that original Routine and explicit caller/target grants are configured and
+verified with real agents. Packages must also include `scripts/agent-peer/`.
+
 This custom ACP process connects an AgentHarbor member to an **existing Cue
 conversation** through the Workbench task service and its authenticated webhook.
 It does not create a new Cue account, model instance, or conversation. The member

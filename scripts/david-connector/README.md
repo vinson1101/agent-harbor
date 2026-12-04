@@ -1,5 +1,11 @@
 # Original David (David · G00) connector
 
+Version 0.3.0 uses the [shared peer capability](../agent-peer/README.md), including
+per-caller policy and the live native member directory. The single-target
+`peerTargets` configuration described below is retained for compatibility;
+new configurations use `peerPolicyFile`. Packaging must include both
+`scripts/david-connector/` and `scripts/agent-peer/`.
+
 Connects the existing Grok Bot through the existing Workbench Grok route. No new
 model bot, Grok CLI, API key, Routine, webhook, or callback network is created.
 Node 24 is required. This adapter targets Workbench

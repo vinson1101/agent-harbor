@@ -171,5 +171,5 @@ test('local SSH version discovery never connects', async () => {
   const child = spawn(process.execPath, [fileURLToPath(new URL('./ssh-connector.mjs', import.meta.url)), '--version'], { env: {}, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = ''; child.stdout.on('data', chunk => { output += chunk; });
   assert.deepEqual(await once(child, 'exit'), [0, null]);
-  assert.equal(output.trim(), 'AgentHarbor David connector 0.2.1');
+  assert.equal(output.trim(), 'AgentHarbor David connector 0.3.0');
 });

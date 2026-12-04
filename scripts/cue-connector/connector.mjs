@@ -5,8 +5,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
+import { peerContext, peerInstructions } from '../agent-peer/protocol.mjs';
+import { settlePeerResult, createPeerRpc, PeerError } from '../agent-peer/turn.mjs';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const id = x => typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
 const digest = x => 'sha256:' + createHash('sha256').update(x).digest('hex');
 const fail = code => { throw new ConnectorError(code); };
@@ -40,10 +42,11 @@ async function privateRead(path, maxSize = 4 * 1024 * 1024) {
 }
 
 export class Connector {
-  constructor(config, notify = () => {}) {
+  constructor(config, notify = () => {}, callPeer) {
     this.config = validateConfig(config); this.notify = notify;
     this.fingerprint = digest(JSON.stringify([config.baseUrl, config.repositoryId, config.routeId, config.ownerId]));
     this.active = new Map(); this.reloaded = new Set(); this.discovery = new Set();
+    this.peerContexts = new Map(); this.callPeer = callPeer;
   }
   async request(path, body, key) {
     const token = (await privateRead(this.config.tokenFile, 4096)).trim();
@@ -180,11 +183,12 @@ export class Connector {
         if (current.dispatch.state !== 'completed') fail('RESULT_NO_LONGER_AVAILABLE');
         const verified = await this.result(turn, current);
         if (verified.artifactId !== turn.result.artifactId || verified.artifactVersion !== turn.result.artifactVersion || verified.contentDigest !== turn.result.contentDigest) fail('RESULT_BINDING_MISMATCH');
-        this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
+        if (!turn.peerCall) this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
       }
       if (turn && !turn.finished && turn.text !== text) fail('RESUME_ORIGINAL_TEXT_ONLY');
       if (!turn || turn.finished) {
-        turn = { id: randomUUID(), text, inputDigest: digest(text), startedAt: new Date().toISOString(), finished: false };
+        turn = { id: randomUUID(), text, inputDigest: digest(text), startedAt: new Date().toISOString(), finished: false,
+          ...(this.peerContexts.has(sessionId) ? { peerContext: this.peerContexts.get(sessionId) } : {}) };
         session.turns.push(turn); await this.save(state);
       }
       this.update(sessionId, { sessionUpdate: 'tool_call', toolCallId: turn.id, kind: 'other', title: 'Cue：投递并等待真实成果', status: 'in_progress' });
@@ -194,7 +198,7 @@ export class Connector {
         if (abort.signal.aborted) return { stopReason: 'cancelled' };
         const receipt = await this.operation(state, turn, 'create', '/v1/tasks', {
           goal: '完成 AgentHarbor 发来的这条文本任务；仅按给定材料答复。', ownerRouteId: this.config.routeId,
-          deliverable: '按用户要求完成一份文本回复，保留指定事实、格式和标记。只使用给定材料与任务回调，不执行对外发布、账户变更或其他业务操作。',
+          deliverable: '按用户要求完成一份文本回复，保留指定事实、格式和标记。只使用给定材料与任务回调，不执行对外发布、账户变更或其他业务操作。' + (turn.peerContext ? peerInstructions(turn.peerContext) : '本轮未授予协作工具，不委派其他 Agent。'),
           allowedActions: ['read_materials', 'post_message', 'submit_artifact'], materialRefs: [], inputText: text,
         });
         Object.assign(turn, { taskId: receipt.result.taskId, deliveryId: receipt.result.deliveryId }); await this.save(state);
@@ -215,9 +219,11 @@ export class Connector {
       while (!abort.signal.aborted) {
         const task = await this.task(turn);
         if (task.dispatch.state === 'completed') {
-          turn.result = await this.result(turn, task); turn.finished = true; await this.save(state);
+          turn.result = await this.result(turn, task);
+          if (await settlePeerResult({ state, turn, sessionId, context: this.peerContexts.get(sessionId), callPeer: this.callPeer, save: value => this.save(value), update: value => this.update(sessionId, value), callerName: 'Cue' })) return { stopReason: 'end_turn' };
+          turn.finished = true; await this.save(state);
           this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.id, title: `${turn.taskId}：Cue 成果已核对，待用户验收`, status: 'completed' });
-          this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
+          if (!turn.peerCall) this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
         }
         if (['paused', 'cancelled', 'archived'].includes(task.state) || ['failed', 'blocked'].includes(task.dispatch.state)) fail('REMOTE_STOPPED_OR_BLOCKED_REVIEW_REQUIRED');
         if (Date.now() >= deadline) fail('WAIT_TIMEOUT_RESUME_ORIGINAL_REQUEST');
@@ -241,11 +247,15 @@ export class Connector {
         const unlock = await this.lock();
         try { const state = await this.read(); state.sessions[sessionId] = { turns: [] }; await this.save(state); } finally { await unlock(); }
       }
+      if (params._meta?.agentharborPeerContext) this.peerContexts.set(sessionId, peerContext(params._meta.agentharborPeerContext));
       return { sessionId, ...options() };
     }
     if (method === 'session/load' || method === 'session/resume') {
       if (!id(params.sessionId) || !(await this.read()).sessions[params.sessionId]) fail('SESSION_NOT_FOUND');
-      this.reloaded.add(params.sessionId); return options();
+      this.reloaded.add(params.sessionId);
+      if (params._meta?.agentharborPeerContext) this.peerContexts.set(params.sessionId, peerContext(params._meta.agentharborPeerContext));
+      else this.peerContexts.delete(params.sessionId);
+      return options();
     }
     if (method === 'session/set_config_option') {
       if (params.configId !== 'model' || !['agent-default', 'cue-session'].includes(params.value)) fail('MODEL_MANAGED_BY_CUE');
@@ -263,18 +273,20 @@ async function main() {
   if (i < 0 || !process.argv[i + 1]) fail('CONFIG_REQUIRED');
   const config = JSON.parse(await privateRead(process.argv[i + 1]));
   const out = value => process.stdout.write(JSON.stringify(value) + '\n');
-  const connector = new Connector(config, out);
+  const peerRpc = createPeerRpc(out);
+  const connector = new Connector(config, out, params => peerRpc.call(params));
   if (process.argv.includes('--check')) { out(await connector.check()); return; }
   const lines = createInterface({ input: process.stdin });
   lines.on('line', line => {
     let m;
     try { if (line.length > 65536) fail('ACP_REQUEST_TOO_LARGE'); m = JSON.parse(line); }
     catch { out({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'INVALID_ACP_REQUEST' } }); return; }
+    if (peerRpc.receive(m)) return;
     Promise.resolve().then(() => connector.handle(m.method, m.params)).then(
       result => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, result }); },
-      error => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, error: { code: -32000, message: error instanceof ConnectorError ? error.code : 'CONNECTOR_STORAGE_OR_PROTOCOL_ERROR' } }); },
+      error => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, error: { code: -32000, message: error instanceof PeerError ? error.message : error instanceof ConnectorError ? error.code : 'CONNECTOR_STORAGE_OR_PROTOCOL_ERROR' } }); },
     );
   });
-  lines.on('close', () => { for (const abort of connector.active.values()) abort.abort(); });
+  lines.on('close', () => { for (const abort of connector.active.values()) abort.abort(); peerRpc.close(); });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main().catch(() => { console.error('Cue connector could not start; check private config and local task service.'); process.exitCode = 1; });
