@@ -59,7 +59,7 @@ Cue 已在原会话回读原 Trigger revision 23，允许按当前任务白名�
 
 证据及原始成果持久保存在 `/Users/vinson/Library/Application Support/AgentHarbor/deployment-records/evidence-20261204-member-peers-d0fe8c7/`。Mac 一致性备份在 `backups/20261204-member-peers-d0fe8c7/`；VPS 原 Cue 配置与账本备份在 `/opt/agentharbor-cue/backups/20261204-member-peers-d0fe8c7/`。回滚保留当前业务数据、会话和未知回执，按部署记录恢复指定配置与版本，不重放任务。
 
-状态：本地已提交、已部署、安装检查通过；未 push/merge；用户验收待确认。临时 Runtime 已停止，原执行记录保留。
+状态：本地已提交、已部署、安装检查通过；代码与报告已同步到 `origin/codex/member-peer-adapters`，未合并 `main`；用户验收待确认。部署 JSON 保留上线当时的未推送状态，作为历史记录不原地改写。临时 Runtime 已停止，原执行记录保留。
 
 ## Dot
 
