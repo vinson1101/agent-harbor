@@ -5,8 +5,12 @@ import { createHash, randomUUID } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
+import { peerContext, peerReplyInstructions } from '../agent-peer/protocol.mjs';
+import { PeerBridge } from '../agent-peer/bridge.mjs';
+import { targetResolver } from '../agent-peer/policy.mjs';
+import { settlePeerResult, createPeerRpc } from '../agent-peer/turn.mjs';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 const idOk = x => typeof x === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(x);
 const hash = x => createHash('sha256').update(x).digest('hex');
 const fail = message => { throw new Error(message); };
@@ -21,13 +25,14 @@ export function validateConfig(c) {
 }
 
 export class Connector {
-  constructor(config, notify = () => {}) {
+  constructor(config, notify = () => {}, callPeer) {
     this.config = validateConfig(config);
     this.notify = notify;
     this.fingerprint = hash(JSON.stringify([config.baseUrl, config.workspace, config.sessionId ?? null]));
     this.reloaded = new Set();
     this.active = new Map();
     this.discovery = new Set();
+    this.peerContexts = new Map(); this.callPeer = callPeer;
   }
 
   async request(path, body) {
@@ -81,7 +86,7 @@ export class Connector {
       defaultSessionId: state.remoteSessionId,
       selectedSessionId,
       effectiveSessionId: selectedSessionId ?? state.remoteSessionId,
-      pending: Object.values(state.sessions).some(s => s.turn && !s.turn.finished && s.turn.phase !== 'prepared' && (!s.conversationId || s.conversationId === conversationId)),
+      pending: Object.values(state.sessions).some(s => s.turn && ((!s.turn.finished && s.turn.phase !== 'prepared') || (s.turn.peerCall?.phase === 'received' && !s.turn.peerCall.resumedAt)) && (!s.conversationId || s.conversationId === conversationId)),
       sessions: data.sessions.filter(s => idOk(s.sessionId)).map(s => ({ sessionId: s.sessionId, title: typeof s.title === 'string' ? s.title : '', cwd: typeof s.cwd === 'string' ? s.cwd : '', deliverable: s.deliverable === true, running: s.running === true, ...(typeof s.reason === 'string' ? { reason: s.reason } : {}) })),
     };
   }
@@ -148,7 +153,7 @@ export class Connector {
   text(sessionId, text) { this.update(sessionId, { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text } }); }
 
   validateTask(task, turn, state) {
-    if (!idOk(task?.taskId) || task.requestId !== turn.requestId || task.text !== turn.text || !idOk(task.sessionId) ||
+    if (!idOk(task?.taskId) || task.requestId !== turn.requestId || task.text !== (turn.wireText ?? turn.text) || !idOk(task.sessionId) ||
         ((turn.remoteSessionId ?? state.remoteSessionId) ? task.sessionId !== (turn.remoteSessionId ?? state.remoteSessionId) : task.workspace !== this.config.workspace) ||
         !['queued', 'running', 'completed', 'failed', 'awaiting-user', 'unknown', 'timeout'].includes(task.status) ||
         !Number.isSafeInteger(task.afterSeq) || task.afterSeq < -1 ||
@@ -195,12 +200,18 @@ export class Connector {
       const wasReloaded = this.reloaded.delete(sessionId);
       if (session.turn?.finished && session.turn.text === text && (session.turn.remoteSessionId ?? state.remoteSessionId) === target && wasReloaded && session.turn.result) {
         this.update(sessionId, { sessionUpdate: 'tool_call', toolCallId: session.turn.requestId, title: '已恢复上次完成的 DSH 请求，未重复派发', kind: 'other', status: 'completed' });
-        this.text(sessionId, session.turn.result);
+        if (!session.turn.peerCall) this.text(sessionId, session.turn.result);
         return { stopReason: 'end_turn' };
       }
       if (session.turn && !session.turn.finished && session.turn.text !== text) fail('原 DSH 请求仍待回读，未发送新的消息；请先在原对话重试。');
       if (!session.turn || session.turn.finished) {
+        for (const other of Object.values(state.sessions)) {
+          if (other.conversationId === session.conversationId && other.turn?.peerCall?.phase === 'received' && !other.turn.peerCall.resumedAt) other.turn.peerCall.resumedAt = new Date().toISOString();
+        }
         session.turn = { requestId: randomUUID(), text, startedAt: new Date().toISOString(), phase: 'prepared', finished: false, remoteSessionId: target };
+        const context = this.peerContexts.get(sessionId);
+        if (context) Object.assign(session.turn, { peerContext: context, wireText: text + peerReplyInstructions(context) });
+        if (session.turn.wireText?.length > 50000) fail('DSH 消息加协作说明后超过 50000 字符。');
         await this.save(state);
       }
       const turn = session.turn;
@@ -217,7 +228,7 @@ export class Connector {
         turn.phase = 'sending';
         await this.save(state);
         try {
-          const receipt = await this.request('/send', { requestId: turn.requestId, text, ...(turn.remoteSessionId ? { sessionId: turn.remoteSessionId } : { workspace: this.config.workspace }) });
+          const receipt = await this.request('/send', { requestId: turn.requestId, text: turn.wireText ?? text, ...(turn.remoteSessionId ? { sessionId: turn.remoteSessionId } : { workspace: this.config.workspace }) });
           if (receipt.status !== 'accepted' || receipt.requestId !== turn.requestId || !idOk(receipt.taskId) || !idOk(receipt.sessionId) ||
               (turn.remoteSessionId && receipt.sessionId !== turn.remoteSessionId) || !Number.isSafeInteger(receipt.afterSeq) || receipt.afterSeq < -1) fail('DSH 投递回执无效。');
           turn.taskId = receipt.taskId;
@@ -247,7 +258,10 @@ export class Connector {
         if (task.status === 'completed') {
           if (task.attribution !== 'rpc-turn-segment' || !Number.isSafeInteger(task.endSeq) || task.endSeq < task.afterSeq ||
               typeof task.result?.text !== 'string' || !task.result.text.trim() || task.result.text.length > 32000 || task.result.truncated || !task.result.text.isWellFormed()) fail('DSH 成果归属未确认或正文不完整，未导入。');
-          turn.finished = true; turn.result = task.result.text; turn.phase = 'completed';
+          turn.result = task.result.text;
+          await this.save(state);
+          if (await settlePeerResult({ state, turn, sessionId, context: this.peerContexts.get(sessionId), callPeer: this.callPeer, resultText: turn.result, save: value => this.save(value), update: value => this.update(sessionId, value), callerName: 'DSH' })) return { stopReason: 'end_turn' };
+          turn.finished = true; turn.phase = 'completed';
           await this.save(state);
           this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.requestId, status: 'completed', title: 'DSH 回复已按原请求核对' });
           this.text(sessionId, turn.result);
@@ -276,6 +290,7 @@ export class Connector {
     if (method === 'session/new') {
       await this.check();
       const sessionId = randomUUID();
+      if (params._meta?.agentharborPeerContext) this.peerContexts.set(sessionId, peerContext(params._meta.agentharborPeerContext));
       if (this.discovering) this.discovery.add(sessionId);
       else {
         const unlock = await this.lock();
@@ -286,6 +301,8 @@ export class Connector {
     }
     if (method === 'session/load' || method === 'session/resume') {
       if (!(await this.read()).sessions[params.sessionId]) fail('DSH 本地会话不存在。');
+      if (params._meta?.agentharborPeerContext) this.peerContexts.set(params.sessionId, peerContext(params._meta.agentharborPeerContext));
+      else this.peerContexts.delete(params.sessionId);
       this.reloaded.add(params.sessionId); return options();
     }
     if (method === 'session/set_config_option') {
@@ -324,16 +341,23 @@ async function main() {
     return;
   }
   const lines = createInterface({ input: process.stdin });
+  const peerRpc = createPeerRpc(message => { void bridge.fromRemote(message); });
+  const bridge = new PeerBridge({ resolveTargets: targetResolver(config), upstream: out, downstream: message => {
+    if (peerRpc.receive(message)) return;
+    Promise.resolve().then(() => connector.handle(message.method, message.params)).then(
+      result => { if (message.id !== undefined) void bridge.fromRemote({ jsonrpc: '2.0', id: message.id, result }); },
+      error => { if (message.id !== undefined) void bridge.fromRemote({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: error.message.replace(/(?:Bearer |sk-)[^\s]+/g, '[redacted]') } }); },
+    );
+  } });
+  connector.callPeer = peerRpc.call;
+  let hostChain = Promise.resolve();
   lines.on('line', line => {
     let message;
     try { if (line.length > 1024 * 1024) fail('ACP 请求过大。'); message = JSON.parse(line); }
     catch { out({ jsonrpc: '2.0', id: null, error: { code: -32700, message: '无效 ACP 请求。' } }); return; }
-    Promise.resolve().then(() => connector.handle(message.method, message.params)).then(
-      result => { if (message.id !== undefined) out({ jsonrpc: '2.0', id: message.id, result }); },
-      error => { if (message.id !== undefined) out({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: error.message.replace(/(?:Bearer |sk-)[^\s]+/g, '[redacted]') } }); },
-    );
+    hostChain = hostChain.then(() => bridge.fromHost(message)).catch(() => { if (message.id !== undefined) out({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: 'PEER_NEGOTIATION_FAILED' } }); });
   });
-  lines.on('close', () => { for (const active of connector.active.values()) active.abort(); });
+  lines.on('close', () => { bridge.close(); peerRpc.close(); for (const active of connector.active.values()) active.abort(); });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main().catch(() => { console.error('DSH 连接器启动失败，请检查桌面服务及私有配置。'); process.exitCode = 1; });

@@ -38,6 +38,8 @@ interface CustomAcpConfig extends AcpConfig {
   promptMode?: "full" | "message-only";
   /** Enables the AgentHarbor DSH connector's per-conversation target API. Requires message-only mode. */
   dshSessionRouting?: boolean;
+  /** Enables only the native agents MCP for a DSH connector that consumes it locally. Defaults to false. */
+  peerCollaboration?: boolean;
 }
 
 export const CustomAcpDriver: ProviderDriver<CustomAcpConfig> = {
@@ -50,7 +52,10 @@ export const CustomAcpDriver: ProviderDriver<CustomAcpConfig> = {
     const routing = (raw as Record<string, unknown> | null)?.dshSessionRouting;
     if (routing !== undefined && typeof routing !== "boolean") throw new Error("dshSessionRouting must be a boolean");
     if (routing === true && option !== "message-only") throw new Error("DSH session routing requires message-only mode");
-    return { ...decoded, ...(option === undefined ? {} : { promptMode: option }), ...(routing === true ? { dshSessionRouting: true } : {}) };
+    const peers = (raw as Record<string, unknown> | null)?.peerCollaboration;
+    if (peers !== undefined && typeof peers !== "boolean") throw new Error("peerCollaboration must be a boolean");
+    if (peers === true && routing !== true) throw new Error("peerCollaboration requires DSH session routing");
+    return { ...decoded, ...(option === undefined ? {} : { promptMode: option }), ...(routing === true ? { dshSessionRouting: true } : {}), ...(peers === true ? { peerCollaboration: true } : {}) };
   },
   async create(input) {
     if (!input.config.cli.trim()) throw new Error(CONFIGURE_HINT);
@@ -61,7 +66,7 @@ export const CustomAcpDriver: ProviderDriver<CustomAcpConfig> = {
     }).create(input);
     if (input.config.dshSessionRouting) {
       instance.adapter.dshSessions = dshSessions(input.config.cli, { ...process.env, ...input.environment });
-      Object.assign(instance.adapter.capabilities, { dshSessions: true, agentsMcp: false, customMcp: false,
+      Object.assign(instance.adapter.capabilities, { dshSessions: true, agentsMcp: input.config.peerCollaboration === true, customMcp: false,
         computerMcp: false, composioMcp: false, browserMcp: false, dataMcp: false, emailMcp: false,
         deviceMcp: false, localComputerMcp: false, images: false, modelVariants: false });
     }

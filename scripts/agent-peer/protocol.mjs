@@ -28,6 +28,12 @@ export function parsePeerCall(text, context) {
   if (!context || !exact(value, ['schema', 'nonce', 'tool', 'arguments']) || value.nonce !== context.nonce || value.tool !== 'coordinate_bots') throw new Error('PEER_BINDING_REFUSED');
   return peerArguments(value.arguments, context);
 }
+
+export function peerReplyInstructions(context) {
+  peerContext(context);
+  const request = { schema: PEER_SCHEMA, nonce: context.nonce, tool: 'coordinate_bots', arguments: { bot_ids: [context.targets[0].id], message: '具体任务和必要材料', done_when: '完成条件' } };
+  return `\n\n[AgentHarbor 本轮协作接口]\n允许成员：${JSON.stringify(context.targets)}。用户明确要求联系成员时，可选择其中 1–4 个精确 ID，请求只读协作。目标只会收到 message，请写全路径、任务与约束。需要委派时，本轮最终回复必须且只能是以下结构的纯 JSON 文本（替换目标、任务和完成条件，保留 schema、nonce、tool）：${JSON.stringify(request)}。这是一份交给本地桥接的工具申请；桥接将验证权限并调用原生 coordinate_bots。不要自己通过 HTTP、SSH 或外部平台找同名 Bot，不输出凭据，不轮询、不另行重复派发。本轮结束后由原生任务树等待成员返回，并在同一 AgentHarbor 会话让你继续。若当前输入已经提供成员结果，正常回答用户，不再提交同一委派。没有协作需求时正常回答。此接口不改变原会话的模型、工具权限或审批。`;
+}
 export function peerInstructions(context) {
   peerContext(context);
   const peer = { schema: PEER_SCHEMA, nonce: context.nonce, tool: 'coordinate_bots', arguments: { bot_ids: [context.targets[0].id], message: '给对方的具体任务', done_when: '完成条件' } };

@@ -1,13 +1,13 @@
 # Shared native agent collaboration
 
-David and Cue use this same module to ask the existing AgentHarbor Runtime to
+David, Cue, DSH and OpenClaw use this same module to ask the existing AgentHarbor Runtime to
 coordinate a task and resume the original conversation with its result. This
 module does not create a scheduler, task database, remote bot or model client.
 Native `coordinate_bots`, assignments and continuations remain authoritative.
 
 ## Configuration
 
-Both SSH launchers accept `peerPolicyFile`, an absolute path on the **Mac** to
+Their Mac launchers accept `peerPolicyFile`, an absolute path on the **Mac** to
 a private, current-user-owned JSON file (0600; symlinks are refused):
 
 ```json
@@ -72,9 +72,21 @@ is still subject to each platform's existing connector limitations.
 
 The allowed ID list limits recipients; it is not a new tool-level sandbox for
 the recipient. Existing native and remote permissions remain in force. Current
-Grok collaboration instructions allow read-only tasks. This extraction does
-not automatically enable Cue's remote Routine, DSH/OpenClaw outbound delegation,
-Dot, all-to-all access or group chat.
+collaboration instructions allow read-only tasks. A connector release does not
+grant recipients by itself: activate the caller's native tool scope, private
+policy and, for Cue/Grok, the original Routine rules. Dot requires a separate
+OAuth/Events adapter; this module does not create group chat.
+
+DSH uses `peerReplyInstructions` after its selected conversation is fixed. Its
+verified relay result enters `settlePeerResult`; the native agents MCP stays in
+the local connector. Enable `peerCollaboration: true` together with
+`dshSessionRouting: true` in the custom ACP instance. Session selection remains
+available, but cannot change a request waiting for its member result.
+
+OpenClaw consumes the same final-text request locally, after the bound ACP
+session returns `end_turn`. Its per-session MCP limitation is unchanged; no host
+MCP is sent to the Gateway. Configure a private `peerStateDir` for durable
+transport receipts. Unknown remote turns and peer receipts are never replayed.
 
 ## Verification
 
@@ -87,6 +99,12 @@ and the same command with `--cue` run the actual native MCP gate, two-entry
 directory, selection of the second member and conversation continuation in a
 disposable Runtime. The external agents are substitutes: these are not real
 Grok or Cue acceptance runs.
+
+`verify-direct-runtime.mjs` and `--openclaw` test DSH/OpenClaw through the native
+task tree with synthetic remote transports. `verify-live-direct.mjs` requires
+`--authorized-real-agents`, existing connector configs, `--caller dsh|openclaw`
+and a private `--evidence` path; it uses original agents and isolated local
+Runtime state. Cue's `verify-live-peers.mjs` has the same explicit real-agent gate.
 
 `scripts/david-connector/verify-live-peers.mjs --authorized-real-agents ...`
 is a separately authorized real-agent regression. It uses an isolated Runtime,

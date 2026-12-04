@@ -3,9 +3,9 @@ import { parsePeerCall } from './protocol.mjs';
 
 export class PeerError extends Error {}
 
-export async function settlePeerResult({ state, turn, sessionId, context, callPeer, save, update, callerName }) {
+export async function settlePeerResult({ state, turn, sessionId, context, callPeer, save, update, callerName, resultText = turn.result.text }) {
   let args;
-  try { args = parsePeerCall(turn.result.text, turn.peerContext); } catch { throw new PeerError('PEER_ARTIFACT_REFUSED'); }
+  try { args = parsePeerCall(resultText, turn.peerContext); } catch { throw new PeerError('PEER_ARTIFACT_REFUSED'); }
   if (!args) return false;
   if (!callPeer || !context) throw new PeerError('PEER_CONTEXT_UNAVAILABLE');
   if (turn.peerCall?.phase === 'sending') throw new PeerError('PEER_RECEIPT_UNKNOWN_NO_RESEND');
@@ -25,7 +25,7 @@ export async function settlePeerResult({ state, turn, sessionId, context, callPe
   })) throw new PeerError('PEER_DELIVERY_NOT_CONFIRMED');
   turn.finished = true; await save(state);
   update({ sessionUpdate: 'tool_call_update', toolCallId: turn.peerCall.requestId, title: `成员已接收；原生任务树等待结果后续接 ${callerName}`, status: 'completed', rawOutput: body });
-  update({ sessionUpdate: 'tool_call_update', toolCallId: turn.id, title: `${turn.taskId}：${callerName} 协作请求已验证并交给原生任务树`, status: 'completed' });
+  update({ sessionUpdate: 'tool_call_update', toolCallId: turn.id ?? turn.requestId, title: `${turn.taskId ?? callerName}：协作请求已验证并交给原生任务树`, status: 'completed' });
   return true;
 }
 

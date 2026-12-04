@@ -51,6 +51,18 @@ describe("CustomAcpDriver config", () => {
     expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "unknown" })).toThrow(/promptMode/);
     expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", dshSessionRouting: true })).toThrow(/message-only/);
     expect(CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "message-only", dshSessionRouting: true }).dshSessionRouting).toBe(true);
+    expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", peerCollaboration: true })).toThrow(/requires DSH/);
+    expect(() => CustomAcpDriver.decodeConfig({ cli: "fx acp", peerCollaboration: "yes" })).toThrow(/boolean/);
+    expect(CustomAcpDriver.decodeConfig({ cli: "fx acp", promptMode: "message-only", dshSessionRouting: true, peerCollaboration: true }).peerCollaboration).toBe(true);
+  });
+
+  it("keeps session selection and exposes only agents MCP when collaboration is explicitly enabled", async () => {
+    for (const peerCollaboration of [false, true]) {
+      const instance = await CustomAcpDriver.create({ instanceId: "dsh-capabilities", displayName: undefined, enabled: true, environment: {}, config: { cli: FAKE_CLI, fullAuto: false, promptMode: "message-only", dshSessionRouting: true, peerCollaboration } });
+      try {
+        expect(instance.adapter.capabilities).toMatchObject({ dshSessions: true, agentsMcp: peerCollaboration, customMcp: false, computerMcp: false, browserMcp: false, dataMcp: false });
+      } finally { await instance.dispose(); }
+    }
   });
 });
 

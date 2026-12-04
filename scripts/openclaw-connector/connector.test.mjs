@@ -7,7 +7,7 @@ import { routeMessage, sessionKey, validateConfig } from './connector.mjs';
 const config = { host: 'openclaw-vps', agent: 'pinchymeow', namespace: 'agentharbor', workspace: '/remote/pinchymeow' };
 test('reports installed version without waiting on SSH or reading private configuration', () => {
   const text = execFileSync(process.execPath, [fileURLToPath(new URL('./connector.mjs', import.meta.url)), '--version'], { encoding: 'utf8', timeout: 2000 });
-  assert.equal(text.trim(), 'AgentHarbor OpenClaw connector 0.1.0');
+  assert.equal(text.trim(), 'AgentHarbor OpenClaw connector 0.2.0');
 });
 test('pins the real Agent and isolates conversation workspaces across restarts', () => {
   assert.equal(sessionKey(config, '/local/bot/thread-a'), sessionKey({ ...config }, '/local/bot/thread-a'));

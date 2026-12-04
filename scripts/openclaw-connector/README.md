@@ -31,7 +31,9 @@ SSH 复用本机原有别名和密钥，启用 BatchMode 与 StrictHostKeyChecki
 }
 ```
 
-OpenClaw 不支持会话级 MCP 注入；适配器收到非空 MCP 列表会明确拒绝，不静默丢弃。原生工具和审批仍归 Gateway 管理，AgentHarbor 的权限档位不会替代远端审批策略。主 Bot 可以委派并由 AgentHarbor 自动收回结果，但 Pinchymeow 不自动获得反向 `coordinate_bots` 或 AgentHarbor 电脑工具。`deliver:false` 防止 ACP 回复自动投送原聊天渠道。正文和原生 ACP 回复直接传递；不附加宿主人设或本机路径前缀。
+OpenClaw 2026.8.34 不支持会话级 MCP 注入。默认 `native:*` 仍可仅作为执行者。0.2.0 的反向协作需要 Mac 私有配置 `peerPolicyFile`、`peerStateDir`，以及该成员的 `mcp:agents:list_bots` / `mcp:agents:coordinate_bots` 授权。公共桥在本地消费唯一允许的 agents MCP，远端实际收到的 MCP 列表仍为空；其他 MCP 会拒绝。原生工具和审批仍归 Gateway 管理，AgentHarbor 权限档位不会替代远端审批策略。`deliver:false` 保持回复不自动投送原聊天渠道。
+
+启用协作后，原会话收到允许成员 ID 和本轮 nonce，使用纯 JSON 最终回复申请协作。只有原 ACP session 的完整 `agent_message_chunk` 和 `end_turn` 到齐，才验证并交给原生 `coordinate_bots`。本地不创建调度器。普通回复在完整确认后显示；思考、工具和状态仍沿 ACP 回传。账本保存当前发送/结果/成员回执，以及最近 32 次已完成委派的回执引用；完整业务历史仍在 AgentHarbor。相同会话键跨进程互斥，未知发送或未知成员回执一律拒绝自动重发。OpenClaw 当前没有该 ACP 请求的权威结果查询接口，所以断线后未知任务需核对原会话，不能称为全自动断线恢复。
 
 创建后先对这个成员 `PATCH /api/bots/:id` 保存 `{ "memoryUpkeep": false }`，再发送任务。它只关闭 AgentHarbor 的后台记忆整理，避免额外创建远端总结会话；原 OpenClaw Agent 的记忆与工具不受影响。此字段不在创建接口的 settings 白名单中，需要单独保存并回读。
 

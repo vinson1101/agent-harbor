@@ -3,15 +3,21 @@ import { readFileSync, appendFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn, execFileSync } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { PeerBridge } from '../agent-peer/bridge.mjs';
+import { createPeerRpc } from '../agent-peer/turn.mjs';
+import { targetResolver } from '../agent-peer/policy.mjs';
+import { OpenClawPeers } from './peers.mjs';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export function validateConfig(raw) {
   if (!raw || !/^[a-zA-Z0-9][a-zA-Z0-9.-]*$/.test(raw.host ?? '') ||
       !/^[a-z0-9][a-z0-9_-]*$/.test(raw.agent ?? '') ||
       !/^[a-z0-9][a-z0-9_-]*$/.test(raw.namespace ?? '') ||
       !isAbsolute(raw.workspace ?? '') || (raw.sshConfig && !isAbsolute(raw.sshConfig)) ||
-      (raw.auditFile && !isAbsolute(raw.auditFile))) throw new Error('Invalid OpenClaw connector configuration');
+      (raw.auditFile && !isAbsolute(raw.auditFile)) ||
+      (raw.peerStateDir && !isAbsolute(raw.peerStateDir))) throw new Error('Invalid OpenClaw connector configuration');
   return raw;
 }
 
@@ -54,13 +60,43 @@ function main() {
     return;
   }
   const child = spawn('/usr/bin/ssh', [...sshArgs, 'acp', '--no-prefix-cwd'], { stdio: ['pipe', 'pipe', 'inherit'] });
-  child.stdout.pipe(process.stdout);
-  const stop = () => { child.stdin.end(); const timer = setTimeout(() => child.kill('SIGTERM'), 1500); timer.unref(); };
+  wireOpenClaw(child, config);
+}
+
+export function wireOpenClaw(child, config) {
+  const out = message => process.stdout.write(JSON.stringify(message) + '\n');
+  const peerRpc = createPeerRpc(message => { void bridge.fromRemote(message); });
+  const peers = new OpenClawPeers(config, { callPeer: peerRpc.call, upstream: message => { void bridge.fromRemote(message); }, downstream: message => {
+    const routed = routeMessage(message, config);
+    if (config.auditFile && ['session/new', 'session/load', 'session/resume', 'session/prompt', 'session/cancel'].includes(message.method)) {
+      appendFileSync(config.auditFile, JSON.stringify({ at: new Date().toISOString(), method: message.method,
+        sessionId: message.params?.sessionId, sessionKey: routed.params?._meta?.sessionKey,
+        ...(message.method === 'session/prompt' ? { promptSha256: createHash('sha256').update(JSON.stringify(message.params.prompt)).digest('hex') } : {}) }) + '\n', { mode: 0o600 });
+    }
+    child.stdin.write(JSON.stringify(routed) + '\n');
+  } });
+  const bridge = new PeerBridge({ resolveTargets: targetResolver(config), upstream: out, downstream: message => {
+    if (peerRpc.receive(message)) return;
+    const key = ['session/new', 'session/load', 'session/resume'].includes(message.method) ? sessionKey(config, message.params?.cwd) : undefined;
+    void peers.fromHost(message, key).catch(error => {
+      if (message.id !== undefined) void bridge.fromRemote({ jsonrpc: '2.0', id: message.id, error: { code: -32000, message: error.message } });
+    });
+  } });
+  const remote = createInterface({ input: child.stdout });
+  let remoteChain = Promise.resolve();
+  remote.on('line', line => {
+    remoteChain = remoteChain.then(async () => {
+      if (line.length > 1024 * 1024) throw new Error('ACP output exceeds limit');
+      await peers.fromRemote(JSON.parse(line));
+    }).catch(() => stop());
+  });
+  const stop = () => { peers.close(); bridge.close(); peerRpc.close(); child.stdin.end(); const timer = setTimeout(() => child.kill('SIGTERM'), 1500); timer.unref(); };
   process.on('SIGTERM', stop); process.on('SIGINT', stop); process.stdin.on('end', stop);
   child.on('error', () => { console.error('OpenClaw SSH transport could not start'); process.exitCode = 1; process.stdin.destroy(); });
-  child.on('exit', code => { process.exitCode = code ?? 1; process.stdin.destroy(); });
+  child.on('exit', code => { peers.close(); bridge.close(); peerRpc.close(); remote.close(); process.exitCode = code ?? 1; process.stdin.destroy(); });
   child.stdin.on('error', () => { process.stdin.destroy(); });
   let buffer = '';
+  let hostChain = Promise.resolve();
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', chunk => {
     buffer += chunk;
@@ -72,13 +108,10 @@ function main() {
       let message;
       try {
         message = JSON.parse(line);
-        const routed = routeMessage(message, config);
-        if (config.auditFile && ['session/new', 'session/load', 'session/resume', 'session/prompt', 'session/cancel'].includes(message.method)) {
-          appendFileSync(config.auditFile, JSON.stringify({ at: new Date().toISOString(), method: message.method,
-            sessionId: message.params?.sessionId, sessionKey: routed.params?._meta?.sessionKey,
-            ...(message.method === 'session/prompt' ? { promptSha256: createHash('sha256').update(JSON.stringify(message.params.prompt)).digest('hex') } : {}) }) + '\n', { mode: 0o600 });
-        }
-        child.stdin.write(JSON.stringify(routed) + '\n');
+        const input = message;
+        hostChain = hostChain.then(() => bridge.fromHost(input)).catch(() => {
+          if (input.id !== undefined) out({ jsonrpc: '2.0', id: input.id, error: { code: -32000, message: 'OPENCLAW_PEER_NEGOTIATION_FAILED' } });
+        });
       } catch (error) {
         if (message?.id !== undefined) process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: message.id,
           error: { code: -32602, message: error.message } }) + '\n');

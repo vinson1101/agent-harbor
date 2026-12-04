@@ -10,6 +10,60 @@ import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { Connector, validateConfig } from './connector.mjs';
 
+const context = () => ({ nonce: randomUUID(), targets: [{ id: 'helper', name: 'Helper' }] });
+const peerReply = ctx => JSON.stringify({ schema: 'agentharbor.peer-call.v1', nonce: ctx.nonce, tool: 'coordinate_bots', arguments: { bot_ids: ['helper'], message: 'Read the supplied challenge', done_when: 'Return challenge' } });
+const receipt = () => ({ content: [{ type: 'text', text: JSON.stringify({ receipts: [{ botId: 'helper', outcome: 'queued', requestId: 'native-request' }] }) }] });
+
+test('DSH delegates once, preserves selected session, and resumes in a new ACP session', async t => {
+  const f = await fixture(t), ctx = context(), calls = [];
+  const config = { ...f.config, conversationId: 'conversation-a' };
+  const a = new Connector(config, e => f.events.push(e), async p => { calls.push(p); return receipt(); });
+  await a.bind('conversation-a', 'other-session');
+  const first = await a.handle('session/new', { _meta: { agentharborPeerContext: ctx } });
+  f.state.reply = () => peerReply(ctx);
+  await a.prompt(first.sessionId, [{ type: 'text', text: 'Ask @Helper' }]);
+  assert.equal(calls.length, 1);
+  assert.equal(f.state.tasks[0].sessionId, 'other-session');
+  assert.match(f.state.tasks[0].text, /AgentHarbor 本轮协作接口/);
+  assert.equal((await a.read()).sessions[first.sessionId].turn.text, 'Ask @Helper');
+  assert.equal(f.events.some(e => e.params.update.sessionUpdate === 'agent_message_chunk'), false);
+  await assert.rejects(a.bind('conversation-a', 'desktop-session'), /不能切换/);
+  const restored = new Connector(config, e => f.events.push(e), async p => { calls.push(p); return receipt(); });
+  await restored.handle('session/load', { sessionId: first.sessionId, _meta: { agentharborPeerContext: context() } });
+  await restored.prompt(first.sessionId, [{ type: 'text', text: 'Ask @Helper' }]);
+  assert.equal(f.state.posts, 1); assert.equal(calls.length, 1);
+  const second = await restored.handle('session/new', { _meta: { agentharborPeerContext: context() } });
+  f.state.reply = () => 'Read back the helper result';
+  await restored.prompt(second.sessionId, [{ type: 'text', text: 'Helper returned challenge' }]);
+  assert.equal(f.state.tasks[1].sessionId, 'other-session'); assert.equal(calls.length, 1);
+  assert.equal(f.events.at(-1).params.update.content.text, 'Read back the helper result');
+  await restored.bind('conversation-a', 'desktop-session');
+});
+
+test('DSH refuses a stale peer nonce and a result without the verified task attribution', async t => {
+  for (const badAttribution of [false, true]) {
+    const f = await fixture(t), ctx = context(); let calls = 0;
+    f.connector.callPeer = async () => { calls++; return receipt(); };
+    const s = await f.connector.handle('session/new', { _meta: { agentharborPeerContext: ctx } });
+    f.state.reply = () => peerReply(badAttribution ? ctx : context());
+    if (badAttribution) f.state.attribution = 'unverified';
+    await assert.rejects(f.connector.prompt(s.sessionId, [{ type: 'text', text: 'Ask @Helper' }]), badAttribution ? /归属未确认/ : /PEER_ARTIFACT_REFUSED/);
+    assert.equal(calls, 0);
+  }
+});
+
+test('DSH retains unknown peer receipts across restart and never dispatches a second time', async t => {
+  const f = await fixture(t), ctx = context(); let calls = 0;
+  f.connector.callPeer = async () => { calls++; throw new Error('lost receipt'); };
+  const s = await f.connector.handle('session/new', { _meta: { agentharborPeerContext: ctx } });
+  f.state.reply = () => peerReply(ctx);
+  await assert.rejects(f.connector.prompt(s.sessionId, [{ type: 'text', text: 'Ask @Helper' }]), /lost receipt/);
+  const restored = new Connector(f.config, () => {}, async () => { calls++; return receipt(); });
+  await restored.handle('session/load', { sessionId: s.sessionId, _meta: { agentharborPeerContext: context() } });
+  await assert.rejects(restored.prompt(s.sessionId, [{ type: 'text', text: 'Ask @Helper' }]), /PEER_RECEIPT_UNKNOWN_NO_RESEND/);
+  assert.equal(f.state.posts, 1); assert.equal(calls, 1);
+});
+
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-connector-test-'));
   const state = { sessions: [{ sessionId: 'desktop-session', title: 'AgentHarbor专用', cwd: '/default', deliverable: true }, { sessionId: 'other-session', title: '另一会话', cwd: '/other', deliverable: true }, { sessionId: 'archived-session', title: '已归档', deliverable: false }], posts: 0, tasks: [], complete: true, drop: false, duplicate: false, attribution: 'rpc-turn-segment', gets: 0 };
@@ -26,6 +80,7 @@ async function fixture(t) {
       const body = JSON.parse(Buffer.concat(chunks));
       state.posts++;
       const task = { taskId: 'task-' + randomUUID(), requestId: body.requestId, sessionId: body.sessionId ?? 'desktop-session', workspace: body.workspace ?? null, text: body.text, afterSeq: 5, endSeq: 9, status: 'running', attribution: state.attribution, result: { text: 'DSH reply ' + state.posts } };
+      if (state.reply) task.result.text = state.reply(body);
       state.tasks.push(task);
       if (state.duplicate) state.tasks.push({ ...task, taskId: 'task-' + randomUUID() });
       if (state.drop) { res.destroy(); return; }
