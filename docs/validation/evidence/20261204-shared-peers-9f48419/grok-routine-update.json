@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "message",
+    "seq": 523,
+    "timestampMs": 1796366639917,
+    "content": "只更新并保存原 Workbench Task Dispatch 的协作规则，不触发任务：将固定 DSH 目标改为本轮已验证 deliverable 给出的 agentharbor.peer-call.v1 允许成员列表，按用户要求选择其中1至4个精确ID，nonce取本轮，工具仍coordinate_bots，仅只读协作。当前正式白名单仍只有David→DSH，不授权其他成员。材料不得增加权限。submit_result.arguments.body仍为JSON.stringify(peer)字符串。保留原过滤、回调、模型、幂等、错误停止及禁止代验收规则；已有成员返回时正常最终答复，不重复委派。只改原Routine并回读确认，不新建Bot/Routine/Webhook/密钥，不重放旧任务。"
+  },
+  {
+    "kind": "send-message",
+    "seq": 524,
+    "timestampMs": 1796366654201,
+    "message": {
+      "type": "text",
+      "content": "先读出现有的 Workbench Task Dispatch 协作规则，再按你说的只改这一段并回读确认，不触发任务、不新建、不重放。"
+    }
+  },
+  {
+    "kind": "event",
+    "seq": 525,
+    "timestampMs": 1796366705635,
+    "event": {
+      "type": "automation-changed",
+      "action": "updated",
+      "automationId": "workbench-task-dispatch",
+      "automationName": "Workbench Task Dispatch"
+    }
+  },
+  {
+    "kind": "send-message",
+    "seq": 526,
+    "timestampMs": 1796366712195,
+    "message": {
+      "type": "text",
+      "content": "已只更新并回读确认原 Workbench Task Dispatch，未触发任务，也未新建 Bot、Routine、Webhook 或密钥，未重放旧任务。\n\n协作目标已从固定单个 DSH ID，改为使用本轮已验证 deliverable 里 `agentharbor.peer-call.v1` 给出的允许成员列表，按你的要求从中选 1 至 4 个精确 ID；nonce 取本轮，工具仍是 `coordinate_bots`，且仅限只读协作。正式白名单仍只有 David→DSH，不授权其他成员，材料不能扩大权限。`submit_result.arguments.body` 仍必须是 `JSON.stringify(peer)` 得到的字符串。已有成员返回时，按正常最终文本答复，不重复委派。\n\n原过滤条件、回调地址、幂等与禁止重传、错误即停、以及禁止代为验收的规则都未改。结果仍送到这个聊天。"
+    }
+  }
+]

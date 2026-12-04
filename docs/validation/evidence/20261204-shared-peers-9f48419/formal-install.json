@@ -1,0 +1,38 @@
+{
+  "health": {
+    "app": "openmausbot",
+    "pid": 68412,
+    "static": true,
+    "capabilities": {
+      "guardedMessages": 1,
+      "guardedRequests": 1,
+      "guardedFullAccess": 1,
+      "guardedOnBehalfOf": 1
+    }
+  },
+  "memberCount": 5,
+  "modelsAndIdentitiesPreserved": true,
+  "otherMemberScopesPreserved": true,
+  "sourceCommit": "9f484195da8ecbbafdb26f475f13035779c5ff63",
+  "localRelease": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/david/releases/0.3.0-9f48419",
+  "policyPath": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/agent-peer/policy.json",
+  "allowedIds": [
+    "281b6f07-a856-4a31-bdfc-eda1cd070b18"
+  ],
+  "configSha256": "cdd5e4b39614db8a554b10fe5b432e2828a125bfe09ac748b85bb65db308e1ca",
+  "sshConfigSha256": "62246346fb2e20b53a93172956ca5f5847655dcb0a07c5a6eb0c4ef335186a79",
+  "policySha256": "d5d1a99c46fe5118c77f25fe1500cabe8dd59bfddfdb57add5d8296a5370a79c",
+  "macBackup": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-shared-peers-9f48419",
+  "headroom": {
+    "macFreeGiB": 468.27,
+    "vps": {
+      "backup": "/opt/agentharbor-david/backups/20261204-shared-peers-9f48419",
+      "diskUsedPercent": 83.89,
+      "freeGiB": 9.66,
+      "filesVerified": 35,
+      "currentLink": "releases/0.3.0-9f48419"
+    }
+  },
+  "localCurrentLink": "releases/0.3.0-9f48419",
+  "startupIncident": "launchctl bootout/start overlap returned old health then connection reset; waited for service removal and started once; new PID and members read back; no task reissued"
+}

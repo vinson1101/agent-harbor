@@ -1,0 +1,17 @@
+{
+  "localVersion": "AgentHarbor David connector 0.3.0",
+  "remoteReadOnlyCheck": "{\"connected\":true,\"connectorVersion\":\"0.3.0\",\"repositoryId\":\"personal-workbench\",\"routeId\":\"grok-david-g00\"}",
+  "modelTasksDispatched": 0,
+  "health": {
+    "app": "openmausbot",
+    "pid": 68412,
+    "static": true,
+    "capabilities": {
+      "guardedMessages": 1,
+      "guardedRequests": 1,
+      "guardedFullAccess": 1,
+      "guardedOnBehalfOf": 1
+    }
+  },
+  "manifestSha256": "94c7f439fd30b28591ccb2c563fcc0f912ea2ee11df110d211cb5381dc4193ce"
+}

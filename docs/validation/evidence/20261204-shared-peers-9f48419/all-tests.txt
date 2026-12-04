@@ -1,0 +1,35 @@
+✔ target selection supports several registered members without name-based authority (1.906167ms)
+✔ native gated identity and roster use the existing scoped MCP channel (0.792791ms)
+✔ sender policy intersects the live native directory and rereads rename, removal and revocation (18.730333ms)
+✔ revocation after negotiation prevents dispatch and keeps host credentials local (0.76825ms)
+✔ cancel while roster read is pending prevents the eventual native write (0.174125ms)
+✔ concurrent duplicate calls dispatch at most once after asynchronous policy reads (0.159458ms)
+✔ a member without outbound grants receives no host MCP or peer context (0.127167ms)
+✔ every selected recipient needs its own receipt; partial delivery is retained without resend (0.437625ms)
+✔ refuses unsupported host MCP tools before network discovery or session writes (1.074ms)
+✔ discovery cannot dispatch; accepted wake waits for the bound artifact and reload reuses it (898.372042ms)
+✔ lost committed create/dispatch HTTP receipts are looked up by the original keys (807.773208ms)
+✔ the Cue-side Python CLI uses seven real Agent HTTP calls and replays without writes (1335.959125ms)
+✔ an unconfirmed dispatch stays on its original key when retried (345.551833ms)
+✔ ACP process death after webhook acceptance resumes the same task and dispatch (619.448583ms)
+✔ Cue consumes the shared peer contract and resumes its original session without duplicate handoff (1587.608916ms)
+✔ refuses unsupported host MCP tools before network discovery or session writes (2.415916ms)
+✔ discovery cannot dispatch; accepted wake waits for the bound artifact and reload reuses it (939.025167ms)
+✔ lost committed create/dispatch HTTP receipts are looked up by the original keys (1002.200667ms)
+✔ an unconfirmed dispatch stays on its original key when retried (471.907542ms)
+✔ ACP process death after webhook acceptance resumes the same task and dispatch (690.472166ms)
+✔ fixed result requires the original dispatch claim and digest; ordinary follow-up creates its own task (1089.099084ms)
+✔ local SSH version discovery never connects (25.065375ms)
+✔ only exact negotiated tool artifacts can call the single allowed peer (1.403916ms)
+✔ callback rejects an object body before writing; a serialized peer body reaches native coordination (935.931875ms)
+✔ SSH mediator keeps host tools local and limits calls to an active negotiated turn (0.719333ms)
+✔ verified original Grok artifact calls native peer once; original session resumes with returned result (1614.604542ms)
+✔ lost native receipt never reissues the peer request on process restart (663.329ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4306.954625

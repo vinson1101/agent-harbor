@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-04T06:45:55.571419+00:00",
+  "mode": "read-only live ATF files, no task dispatch",
+  "atfSource": "/opt/personal-workbench/atf/17b133be4bf36b0ea77f5ad040bd7b1747a619ed",
+  "atfHead": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed",
+  "runtimeRoot": "/var/lib/personal-workbench/runtime/atf",
+  "tasks": [
+    {
+      "taskId": "T-010",
+      "status": "delivered",
+      "dri": "grok-david-g00",
+      "directory": "/var/lib/personal-workbench/runtime/atf/tasks/10-Workbench--完成-AgentHarbor-发来的这条文本任务-仅按给定材料答复---workbench-b9f",
+      "schemas": [
+        "workbench.task.v1",
+        "workbench.claim.v1",
+        "workbench.artifact.v1"
+      ],
+      "discussionFiles": 1,
+      "ctxSha256": "f117dee455f13785fd402b93d23a90a572a0dc63e6276a14b000e7d77795b77c",
+      "sharedSha256": "9fc0b2681496c9246096fe77bc6358cf9d169d590a0d08ee8b85f5f024c62823"
+    },
+    {
+      "taskId": "T-011",
+      "status": "delivered",
+      "dri": "grok-david-g00",
+      "directory": "/var/lib/personal-workbench/runtime/atf/tasks/11-Workbench--完成-AgentHarbor-发来的这条文本任务-仅按给定材料答复---workbench-bbd",
+      "schemas": [
+        "workbench.task.v1",
+        "workbench.claim.v1",
+        "workbench.artifact.v1"
+      ],
+      "discussionFiles": 1,
+      "ctxSha256": "85a342f31cd472585ba685c8df6275deb209769a72b3de35bce68fdab92d003f",
+      "sharedSha256": "dff175cf85b834ed64b5452e0f9c11dcd291f61197362769e316b5b9100d30ce"
+    }
+  ]
+}

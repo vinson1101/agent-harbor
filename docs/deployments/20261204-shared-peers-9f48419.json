@@ -1,0 +1,190 @@
+{
+  "deployment_id": "20261204-shared-peers-9f48419",
+  "time": "2026-12-04T06:56:00.928743+00:00",
+  "environment": "existing Mac AgentHarbor 127.0.0.1:18879 and original openclaw-vps David transport",
+  "上线版本": "David connector 0.3.0 / 9f484195da8ecbbafdb26f475f13035779c5ff63; main unchanged cf7d680",
+  "上线原因": "User requested common single-chat member collaboration and an audit of actual ATF use. Share the peer bridge between David and Cue; activate only the existing David route with its same DSH recipient.",
+  "source": {
+    "repository": "agent-harbor",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-shared-peers-20261204",
+    "branch": "codex/shared-agent-peers",
+    "base": "8a246b146cf2f352cbf256a109fc24fbef859d1b",
+    "codeCommit": "9f484195da8ecbbafdb26f475f13035779c5ff63",
+    "packagedFromCleanCommit": true,
+    "changedPaths": [
+      "scripts/agent-peer/README.md",
+      "scripts/agent-peer/bridge.mjs",
+      "scripts/agent-peer/fixture-cli.mjs",
+      "scripts/agent-peer/peer.test.mjs",
+      "scripts/agent-peer/policy.mjs",
+      "scripts/agent-peer/protocol.mjs",
+      "scripts/agent-peer/ssh.mjs",
+      "scripts/agent-peer/turn.mjs",
+      "scripts/agent-peer/verify-runtime.mjs",
+      "scripts/cue-connector/README.md",
+      "scripts/cue-connector/connector.mjs",
+      "scripts/cue-connector/fixture.mjs",
+      "scripts/cue-connector/peer.test.mjs",
+      "scripts/cue-connector/ssh-connector.mjs",
+      "scripts/david-connector/README.md",
+      "scripts/david-connector/connector.mjs",
+      "scripts/david-connector/connector.test.mjs",
+      "scripts/david-connector/peer-bridge.mjs",
+      "scripts/david-connector/peer-protocol.mjs",
+      "scripts/david-connector/ssh-connector.mjs",
+      "scripts/david-connector/verify-live-peers.mjs"
+    ],
+    "mainCommit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb",
+    "formalCueCommitUnchanged": "aea9c5311cfe9f985b6f27a9c9feb73385dc60de"
+  },
+  "artifact": {
+    "archiveSha256": "e0ab65617a1e508811f80eceeb8bec0edd8e12ec8795a716bf843ba6ea3e8141",
+    "manifestSha256": "94c7f439fd30b28591ccb2c563fcc0f912ea2ee11df110d211cb5381dc4193ce",
+    "fileCount": 35,
+    "localRelease": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/david/releases/0.3.0-9f48419",
+    "remoteRelease": "/opt/agentharbor-david/releases/0.3.0-9f48419",
+    "archive": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/david/artifacts/agent-peer-9f48419.tar"
+  },
+  "configuration": {
+    "configSha256": "cdd5e4b39614db8a554b10fe5b432e2828a125bfe09ac748b85bb65db308e1ca",
+    "sshConfigSha256": "62246346fb2e20b53a93172956ca5f5847655dcb0a07c5a6eb0c4ef335186a79",
+    "policySha256": "d5d1a99c46fe5118c77f25fe1500cabe8dd59bfddfdb57add5d8296a5370a79c",
+    "policyPath": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/agent-peer/policy.json",
+    "allowed": {
+      "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0": [
+        "281b6f07-a856-4a31-bdfc-eda1cd070b18"
+      ]
+    },
+    "nativeGrants": [
+      "native:*",
+      "mcp:agents:coordinate_bots",
+      "mcp:agents:list_bots"
+    ],
+    "originalDshSessionId": "session-fa15594d-8a56-4424-b0a4-f0e74a60c674",
+    "nodeLocal": "24.23.0",
+    "nodeRemote": "24.17.0",
+    "Workbench": "01c0c0f7123f1b1420a59159b6602c8aa40a980c",
+    "ATF": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed"
+  },
+  "verification": {
+    "isolatedTests": {
+      "passed": 27,
+      "failed": 0,
+      "externalModels": 0
+    },
+    "nativeRuntimeTests": {
+      "passed": 2,
+      "externalModels": 0,
+      "adapters": [
+        "david",
+        "cue"
+      ],
+      "targetsPerCase": 2,
+      "peerCallsPerCase": 1,
+      "originalConversationContinuation": true,
+      "sameAcpSession": false
+    },
+    "realPreproduction": {
+      "status": "passed",
+      "taskIds": [
+        "T-012",
+        "T-013"
+      ],
+      "elapsedSeconds": 331,
+      "peerCalls": 1,
+      "dshCalls": 1,
+      "grokContinuations": 1,
+      "originalDshSession": true,
+      "restartReadback": true,
+      "finalMessageId": "6fcc92f3-0d17-4499-9018-7b8a0c3c1e2b",
+      "challengeSha256": "c27f0df50f8e8a8a44a6e47293fd8b6d4d45c1b852ae37c4cbd90d48cacda7ed"
+    },
+    "formal": {
+      "status": "exact version, manifest, config, health and original route read-only check passed",
+      "memberCount": 5,
+      "modelsAndIdentitiesPreserved": true,
+      "otherMemberScopesPreserved": true,
+      "newRealFormalRoundTrip": false,
+      "extraModelTasks": 0,
+      "smoke": {
+        "localVersion": "AgentHarbor David connector 0.3.0",
+        "remoteReadOnlyCheck": "{\"connected\":true,\"connectorVersion\":\"0.3.0\",\"repositoryId\":\"personal-workbench\",\"routeId\":\"grok-david-g00\"}",
+        "modelTasksDispatched": 0,
+        "health": {
+          "app": "openmausbot",
+          "pid": 68412,
+          "static": true,
+          "capabilities": {
+            "guardedMessages": 1,
+            "guardedRequests": 1,
+            "guardedFullAccess": 1,
+            "guardedOnBehalfOf": 1
+          }
+        },
+        "manifestSha256": "94c7f439fd30b28591ccb2c563fcc0f912ea2ee11df110d211cb5381dc4193ce"
+      }
+    },
+    "evidenceSha256": {
+      "all-tests.txt": "2f9bc3c5c01948ba4e75d07285f80f2178c7e2f6995543b47be7572cb607709c",
+      "native-david.txt": "3234611b23aa72ef5e0857f0c4a4b83cb12df66ead79db1e2bc1773fdc0dc1e5",
+      "remote-live-receipts.json": "a337d33686e2eb1097156255fee98f1305ba25cc1c9794814762d3b6afd0f6eb",
+      "atf-live-usage.json": "2260af3e87430521834fa3bad1086fcf48263d71327da1d52fcde431ed0c2122",
+      "build-manifest.json": "94c7f439fd30b28591ccb2c563fcc0f912ea2ee11df110d211cb5381dc4193ce",
+      "grok-routine-update.json": "d1c0f271f9dd0d586cd5c2e91760c76270b9982fc9f553b048a52d5ddd791938",
+      "formal-smoke.json": "1b08e150c0594aedce627fe40680628eb15adb9732dd49b4b241e63eef27a8cb",
+      "formal-install.json": "ea81de381ed02a6bc5eaaa100848bde8e868115816736b9ebf264dc9076fafe7",
+      "live-evidence.json": "7e52584fe7b5eb505255d4ce8876842f6914f6f6c60e7c2e39dc69ee976f66dd",
+      "native-cue.txt": "43f4bb2c3379a1db257bb4955a073b95f6ed9bc4486198b75ffb27728eb6ab03"
+    }
+  },
+  "data": {
+    "macBackup": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-shared-peers-9f48419",
+    "remoteBackup": "/opt/agentharbor-david/backups/20261204-shared-peers-9f48419",
+    "sqliteBackupIntegrity": "messages.db and runtime.db both ok",
+    "formalState": "/var/lib/agentharbor-david/connector-state",
+    "trialState": "/var/lib/agentharbor-david/trial-shared-9f48419",
+    "noLedgerReplacement": true
+  },
+  "headroom": {
+    "macFreeGiB": 468.27,
+    "vps": {
+      "backup": "/opt/agentharbor-david/backups/20261204-shared-peers-9f48419",
+      "diskUsedPercent": 83.89,
+      "freeGiB": 9.66,
+      "filesVerified": 35,
+      "currentLink": "releases/0.3.0-9f48419"
+    }
+  },
+  "rollback": {
+    "procedure": "When idle, restore only David instance CLI and SSH config from this backup; restore its previous native:* + coordinate_bots toolScope through API; set David current links to releases/0.2.1-e4403fc. Restart only AgentHarbor, wait for bootout completion before start, and verify original route. Preserve current databases, chats and connector ledgers. Record and mirror the rollback before claiming complete.",
+    "oldCodeCommit": "e4403fc5c05dd6bb27d0177a382e20467f3429a5",
+    "oldRecord": "20261204-david-peers-e4403fc.json",
+    "routineCompatibility": "Generic allowed-member Routine is compatible with the previous single-target peer contract; do not recreate or replay tasks."
+  },
+  "incidents": [
+    "launchctl bootout/start overlap returned old health then connection reset; waited for service removal and started once; new PID and members read back; no task reissued",
+    "Native CUA noWindowsAvailable prevented confirmed input; user sent Routine update in original David chat, and original update event plus read-back confirmation were captured.",
+    "Previous David current symlinks were stale at 0.1.0 while actual configured CLI used 0.2.1; aligned both symlinks with the verified 0.3.0 release."
+  ],
+  "deviations": [
+    "No main-app rebuild: only unbundled Node connector modules changed.",
+    "Real original-agent golden path used isolated Runtime before activation; installed route received no-write smoke, not another duplicate real task."
+  ],
+  "authorization": "Continue the user-authorized original single-chat @ work, now shared capability. No new recipient grant beyond David→DSH, no push/merge, no replacement bot, model API key, Routine, webhook or Workbench service.",
+  "status": {
+    "code": "committed locally",
+    "deployment": "deployed and verified",
+    "cue": "shared source and isolated tests only, not activated",
+    "userAcceptance": "pending"
+  },
+  "profileAssetsDeployment": {
+    "deploymentId": "20261204-native-avatars",
+    "record": "20261204-native-avatars.json",
+    "sha256": "fc82ad2c4ab4a10758bb73fa2270a1858e784440cc48d50c07e69ddc477613dd"
+  },
+  "mirrors": [
+    "/Users/vinson/Projects/github/vinson1101/agent-harbor/docs/deployments/20261204-shared-peers-9f48419.json",
+    "/Users/vinson/Library/Application Support/AgentHarbor/deployment-records/20261204-shared-peers-9f48419.json",
+    "/opt/agentharbor-david/deployment-records/20261204-shared-peers-9f48419.json"
+  ]
+}
