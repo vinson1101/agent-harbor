@@ -1,0 +1,147 @@
+{
+  "main_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/20261203-dsh-sessions-cf7d680.tar.gz",
+    "sha256": "a23b77ec60584e5a4589a3beb1e844fb26fa3a86147f9e7d2173ccea42299a8a",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/releases/20261203-dsh-sessions-cf7d680",
+    "manifest_sha256": "1af8c3a82d1b418105ceafb2a54539813fe60ef0317faa2d9c4f1662757a1aa4"
+  },
+  "dsh_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/dsh-connector-0.2.0-cf7d680.tar",
+    "sha256": "3042f2affbd955f0678f2ca6c8224d3f78430f6a59ed2e56fca2b95e78598949",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/dsh/releases/0.2.0-cf7d680",
+    "manifest_sha256": "74e1aa75f26c8853140b2c5b2df3b654e63dbae0d40357f6eac31f816c10a27b",
+    "source_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb"
+  },
+  "openclaw_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/openclaw-fb4f415.tar",
+    "sha256": "8e82e9b724c42270ba136a359a25144a3526af69de77aa0ec71eb76c11543297",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/openclaw/releases/0.1.0-fb4f415",
+    "manifest_sha256": "2fc4f9bc3dcc097f96c37144d70ce3fa894e3fec85e20b1c7b80b3ac71bd9783",
+    "source": {
+      "source_repository": "/Users/vinson/.codex/worktrees/agent-harbor-pinchymeow-20261203",
+      "source_branch": "codex/pinchymeow-connector",
+      "source_commit": "fb4f415128aa2975ebc9a113b585296b5e03097f",
+      "base_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb",
+      "clean": true,
+      "version": "0.1.0",
+      "changed_paths": [
+        "scripts/openclaw-connector/README.md",
+        "scripts/openclaw-connector/connector.mjs",
+        "scripts/openclaw-connector/connector.test.mjs",
+        "scripts/openclaw-connector/verify-real.mjs"
+      ]
+    }
+  },
+  "cue_artifact": {
+    "source": "aea9c5311cfe9f985b6f27a9c9feb73385dc60de",
+    "base": "fb4f415128aa2975ebc9a113b585296b5e03097f",
+    "branch": "codex/cue-production",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-cue-production-20261204",
+    "clean": true,
+    "archive": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/cue-aea9c53.tar",
+    "sha256": "f1af8e9a0b27ab0601a724da7635da1ad70596e8661379112993147bb0ccfe17",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/cue/releases/0.2.0-aea9c53",
+    "manifest_sha256": "eeb6d529f489a3e0c09085c7512f56b503fc888b23818d552393637a4c2325d2"
+  },
+  "deployment_id": "20261204-david-peers-45a0128",
+  "time": "2026-12-04T04:49:27.233877+00:00",
+  "environment": "Mac AgentHarbor + original David Grok route on openclaw-vps",
+  "上线版本": "David connector 0.2.0 / 45a0128; main unchanged cf7d680",
+  "上线原因": "User authorized native single-chat @ coordination and real Grok → DSH → Grok validation",
+  "previous_deployment": "20261204-david-8aa268f",
+  "source": {
+    "repository": "agent-harbor",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-david-peers-20261204",
+    "branch": "codex/david-peer-communication",
+    "base": "4cf2e3f2ed76f7e7f588c48bcce3c923d8ddc4fa",
+    "codeCommit": "45a012826b5426b9c228a3f193851459631a83b1",
+    "packagedFromCleanCommit": true
+  },
+  "david_artifact": {
+    "version": "0.2.0",
+    "source": "45a012826b5426b9c228a3f193851459631a83b1",
+    "localRelease": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/david/releases/0.2.0-45a0128",
+    "remoteRelease": "/opt/agentharbor-david/releases/0.2.0-45a0128",
+    "artifact": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/david-45a0128.tar",
+    "sha256": "6ba80bcd4ed63927424196a490f4f13ef7acf90418c3218b122ed38d3d5c259d",
+    "manifestSha256": "ef7d9b58ae317ae21b8ae6869ee95befdf40f17de537533a86781dac767a41af"
+  },
+  "verification": {
+    "isolatedTests": {
+      "passed": 11,
+      "failed": 0
+    },
+    "ordinaryChatFixture": {
+      "passed": true,
+      "wakes": 1,
+      "lostReceiptsRecovered": 4,
+      "restartReadback": true
+    },
+    "nativePeerFixture": {
+      "passed": true,
+      "grokTurns": 2,
+      "dshCalls": 1,
+      "realModelCalls": 0,
+      "sameUserConversation": true,
+      "sameAcpSession": false
+    },
+    "realAgentTrial": {
+      "status": "not passed",
+      "taskId": "T-006",
+      "grokClaims": 1,
+      "nativePeerCalls": 0,
+      "dshDispatches": 0,
+      "grokContinuations": 0,
+      "passed": 0,
+      "attempts": 1,
+      "reason": "Original Grok Task Dispatch rule forbids contacting other bots; original native reply confirms refusal at 12:36:31. report_progress 422 left server state running.",
+      "refusalEvidence": "docs/validation/evidence/20261204-david-peers-45a0128/grok-native-refusal.json",
+      "cleanup": "Owned isolated harness stopped, original synthetic task T-006 paused by its creator; state and receipts retained."
+    },
+    "evidenceSha256": {
+      "tests.txt": "29e43cd0aa626dc8ac77907802ed62286ca706a5dd7056b17748184c2875c02f",
+      "grok-native-refusal.json": "c1fe48f0beb10ad2a8e9b9adba11433de2dffc7ecc7014d4b78a3f9e8df9c285",
+      "native-fixture.json": "56d6cd9bcc026b6d90a06721b254f72aaaa591f40ed8977a13595dd649b75cae",
+      "live-evidence.json": "1cf7e1c2788d30998052fa8e72c9ee29f0637d375abfef10efcebdabe48a3d44"
+    }
+  },
+  "data": {
+    "macBackup": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-david-peers-45a0128",
+    "remoteBackup": "/opt/agentharbor-david/backups/pre-peer-45a0128",
+    "trialState": "/var/lib/agentharbor-david/peer-trial-45a0128",
+    "businessStoresPreserved": true
+  },
+  "headroom": {
+    "MacFilesystemUsedPercent": 4,
+    "VpsFilesystemUsedPercent": 84,
+    "releaseBytes": 143360
+  },
+  "authorization": "Latest user request explicitly asks to connect original single-chat @ and validate original Grok bot → DSH → Grok bot. No push/merge, new model, API key, Bot, Routine, webhook or service deployment.",
+  "status": {
+    "candidate": "fixed 0.2.0 artifact staged, NOT activated in formal instance",
+    "formal": "unchanged at David 0.1.0 / 8aa268f",
+    "realAcceptance": "blocked on applying narrow original Grok Task Dispatch rule exception in locked Mac app",
+    "userAcceptance": "pending"
+  },
+  "limitations": [
+    "Only the DSH target is enabled for outbound coordination.",
+    "Unknown native delivery receipt is not resent; manual reconciliation required.",
+    "Mac must stay online for native coordination and continuation.",
+    "Workbench execution task per Grok turn; native Runtime owns business-task lineage."
+  ],
+  "rollback": {
+    "procedure": "Settle active tasks first. Restore previous local David CLI and SSH config and original native-only toolScope through supported API. Restart only com.vinson.agentharbor. Preserve all new chats, task receipts and connector ledgers; do not overwrite databases from old backups.",
+    "oldSource": "8aa268f74565cfb633332b731cc7dd11bc2ad4d5"
+  },
+  "record_mirrors": [
+    "isolated source worktree docs/deployments",
+    "main worktree docs/deployments",
+    "Mac installed deployment-records",
+    "VPS /opt/agentharbor-david/deployment-records"
+  ],
+  "incidents": [
+    "Original Grok policy refusal identified; do not classify as OpenMausBot unsupported.",
+    "No peer result submitted. Failed blocked progress returned 422; no speculative retries or fabricated artifacts.",
+    "Native CUA reported Mac locked; user asked to unlock, original Routine untouched."
+  ]
+}

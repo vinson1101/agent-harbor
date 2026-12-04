@@ -1,0 +1,19 @@
+✔ refuses unsupported host MCP tools before network discovery or session writes (0.641708ms)
+✔ discovery cannot dispatch; accepted wake waits for the bound artifact and reload reuses it (698.238542ms)
+✔ lost committed create/dispatch HTTP receipts are looked up by the original keys (594.450334ms)
+✔ an unconfirmed dispatch stays on its original key when retried (342.315625ms)
+✔ ACP process death after webhook acceptance resumes the same task and dispatch (605.277917ms)
+✔ fixed result requires the original dispatch claim and digest; ordinary follow-up creates its own task (953.358459ms)
+✔ local SSH version discovery never connects (23.964084ms)
+✔ only exact negotiated tool artifacts can call the single allowed peer (0.59425ms)
+✔ SSH mediator keeps host tools local and limits calls to an active negotiated turn (0.477125ms)
+✔ verified original Grok artifact calls native peer once; original session resumes with returned result (1193.076625ms)
+✔ lost native receipt never reissues the peer request on process restart (584.642916ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3258.246583
