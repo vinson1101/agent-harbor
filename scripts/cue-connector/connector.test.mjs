@@ -12,6 +12,13 @@ const prompt = [{ type: 'text', text: input }];
 const chunks = events => events.filter(event => event.params.update.sessionUpdate === 'agent_message_chunk')
   .map(event => event.params.update.content.text);
 
+test('refuses unsupported host MCP tools before network discovery or session writes', async () => {
+  const connector = new Connector({ baseUrl: 'http://127.0.0.1:1', repositoryId: 'fixture', routeId: 'cue', ownerId: 'cue', tokenFile: '/missing', stateDir: '/missing' });
+  for (const method of ['session/new', 'session/load', 'session/resume']) {
+    await assert.rejects(connector.handle(method, { mcpServers: [{ name: 'agents' }] }), /CUE_USES_OWN_TOOLS_SET_NATIVE_SCOPE/);
+  }
+});
+
 test('discovery cannot dispatch; accepted wake waits for the bound artifact and reload reuses it', { timeout: 30000 }, async t => {
   const fixture = await launchWorkbenchFixture();
   t.after(fixture.close);

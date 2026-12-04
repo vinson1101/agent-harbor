@@ -6,7 +6,7 @@ import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const id = x => typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
 const digest = x => 'sha256:' + createHash('sha256').update(x).digest('hex');
 const fail = code => { throw new ConnectorError(code); };
@@ -194,7 +194,7 @@ export class Connector {
         if (abort.signal.aborted) return { stopReason: 'cancelled' };
         const receipt = await this.operation(state, turn, 'create', '/v1/tasks', {
           goal: '完成 AgentHarbor 发来的这条文本任务；仅按给定材料答复。', ownerRouteId: this.config.routeId,
-          deliverable: '一份文本回复，保留测试标记。只使用任务回调，不执行对外发布、账户变更、文件或其他业务操作。',
+          deliverable: '按用户要求完成一份文本回复，保留指定事实、格式和标记。只使用给定材料与任务回调，不执行对外发布、账户变更或其他业务操作。',
           allowedActions: ['read_materials', 'post_message', 'submit_artifact'], materialRefs: [], inputText: text,
         });
         Object.assign(turn, { taskId: receipt.result.taskId, deliveryId: receipt.result.deliveryId }); await this.save(state);
@@ -228,6 +228,8 @@ export class Connector {
     } finally { clearInterval(pulse); this.active.delete(sessionId); await unlock(); }
   }
   async handle(method, params = {}) {
+    if (['session/new', 'session/load', 'session/resume'].includes(method) &&
+        (!Array.isArray(params.mcpServers ?? []) || (params.mcpServers ?? []).length)) fail('CUE_USES_OWN_TOOLS_SET_NATIVE_SCOPE');
     if (method === 'initialize') {
       this.discovering = params.clientInfo?.name === 'openmausbot-model-discovery';
       return { protocolVersion: 1, agentInfo: { name: 'agentharbor-cue-connector', version: VERSION }, agentCapabilities: { loadSession: true, promptCapabilities: { image: false } }, authMethods: [] };

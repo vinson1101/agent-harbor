@@ -1,9 +1,9 @@
-# Cue original-session connector (text pilot)
+# Cue original-session connector (bounded text tasks)
 
 This custom ACP process connects an AgentHarbor member to an **existing Cue
 conversation** through the Workbench task service and its authenticated webhook.
 It does not create a new Cue account, model instance, or conversation. The member
-uses Cue's existing tools and model. The current scope is a bounded text task;
+uses Cue's existing tools and model. The production scope is user-provided bounded text tasks;
 publication, account changes, and autonomous multi-agent delegation are excluded.
 
 ```
@@ -37,7 +37,7 @@ in the engine CLI, prompt, or renderer settings.
 ```
 
 The route must resolve to this exact owner and advertise `dispatch: webhook`.
-This pilot requires the isolated task creator's user credential. The existing
+The task creator uses its existing user credential on the service host. The existing
 HTTP catalog does not expose bounded-agent submission routes, so an agent-role
 token fails closed at discovery. It is not silently upgraded or impersonated.
 The task service remains loopback-only. When it lives on a VPS, ACP can travel
@@ -140,3 +140,29 @@ Python client artifact and forwards only `/agent` to the loopback task callback
 service. Its private tailnet listener is temporary; it exposes no `/v1` API.
 Its audit contains method, route class, status, and time, never request bodies,
 capabilities, tokens, or full query strings.
+
+## Persistent installation
+
+Version 0.2.0 accepts ordinary text tasks with the same three task actions; it
+removes the synthetic-marker wording, without adding access to unrelated files,
+accounts or publication. The original Cue automation must be configured for this
+scope explicitly; the previous one-off synthetic rule is insufficient.
+
+The Mac runs `ssh-connector.mjs --config /private/ssh.json`. That configuration
+contains only `host`, `sshConfig`, `remoteNode`, `remoteConnector`, `remoteConfig`
+paths, never the task creator credential. `--version` is local and immediate;
+`--check` checks the remote route separately. The VPS runs the pinned task service
+and callback gateway continuously, with task data and connector receipts in a
+persistent private directory. AgentHarbor itself still requires the Mac online.
+
+Use member `settings.toolScope: {allow: ["native:*"]}`, `computer: "off"`,
+`browser: false` and `promptMode: "message-only"`. Creation settings must be nested
+under `settings`. Save `memoryUpkeep: false` through PATCH after creation and
+before sending; this disables only the host's extra memory jobs. Nonempty MCP
+lists are rejected because the connector does not mount host tools into Cue.
+
+Do not use a temporary `/var/tmp` release or `/tmp` Cue client for the persistent
+installation. Preserve the existing callback identity, secret and filter. The
+Cue worker may copy the already verified Python client into its private durable
+directory and must retain event/result/state files. Replaying completed receipts
+is a readback; it is not permission to dispatch another task.

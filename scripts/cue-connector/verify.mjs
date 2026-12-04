@@ -79,7 +79,11 @@ try {
   const instance = models.instances.find(item => item.instanceId === 'cueConnector');
   assert.equal(instance.snapshot.state, 'available');
   assert(instance.models.options.some(model => model.id === 'cue-session'));
-  const { bot } = await post('/api/bots', { name: 'Cue 隔离验证', modelSelection: { instanceId: 'cueConnector', model: 'cue-session' }, requireAvailableModel: true });
+  const { bot } = await post('/api/bots', { name: 'Cue 隔离验证', modelSelection: { instanceId: 'cueConnector', model: 'cue-session' },
+    settings: { toolScope: { allow: ['native:*'] }, computer: 'off', browser: false }, requireAvailableModel: true });
+  assert.deepEqual(bot.toolScope, { allow: ['native:*'] });
+  await api('/api/bots/' + bot.id, { method: 'PATCH', body: JSON.stringify({ memoryUpkeep: false }) });
+  assert.equal((await api('/api/bots/' + bot.id + '/memory/upkeep')).enabled, false);
   assert.deepEqual([fixture.taskCount(), fixture.dispatchCount(), fixture.wakeCount()], [0, 0, 0]);
   assert(fixture.requests.every(request => request.method === 'GET'));
   evidence.discovery = { snapshot: instance.snapshot, models: instance.models, writes: 0, wakes: 0 };
