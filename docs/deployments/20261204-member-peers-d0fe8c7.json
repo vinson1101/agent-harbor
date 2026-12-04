@@ -1,0 +1,305 @@
+{
+  "deployment_id": "20261204-member-peers-d0fe8c7",
+  "time": "2026-12-04T10:56:40.905121+00:00",
+  "environment": "existing Mac AgentHarbor 127.0.0.1:18879 and existing Cue VPS transport",
+  "上线版本": "Main/DSH/Cue Mac launcher d0fe8c7; OpenClaw 562d858; Cue remote and David remain fixed 9f48419",
+  "上线原因": "User requested remaining shared member adapters and Dot bridge research. Enable existing Cue, DSH and Pinchymeow outbound read-only coordination through the original Runtime, preserve original identities and selected sessions.",
+  "source": {
+    "repository": "agent-harbor",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-member-peers-20261204",
+    "branch": "codex/member-peer-adapters",
+    "base": "1d48f86fd6e94c1f41c80e0cb7230cd0a9116cef",
+    "mainCommit": "d0fe8c78f06541a784f8ea4fa72cfba6b9a969b4",
+    "dshCommit": "d0fe8c78f06541a784f8ea4fa72cfba6b9a969b4",
+    "cueMacCommit": "d0fe8c78f06541a784f8ea4fa72cfba6b9a969b4",
+    "cueRemoteCommit": "9f484195da8ecbbafdb26f475f13035779c5ff63",
+    "openclawCommit": "562d858ff9b2c3a7ad3bb235c1ff92ecdf6f6cf5",
+    "davidUnchangedCommit": "9f484195da8ecbbafdb26f475f13035779c5ff63",
+    "packagedFromCleanCommits": true,
+    "changedPaths": [
+      "docs/validation/2026-12-04-dot-bridge-integration.md",
+      "scripts/agent-peer/README.md",
+      "scripts/agent-peer/direct-fixture.mjs",
+      "scripts/agent-peer/protocol.mjs",
+      "scripts/agent-peer/turn.mjs",
+      "scripts/agent-peer/verify-direct-runtime.mjs",
+      "scripts/agent-peer/verify-live-direct.mjs",
+      "scripts/cue-connector/verify-live-peers.mjs",
+      "scripts/dsh-connector/README.md",
+      "scripts/dsh-connector/connector.mjs",
+      "scripts/dsh-connector/connector.test.mjs",
+      "scripts/openclaw-connector/README.md",
+      "scripts/openclaw-connector/connector.mjs",
+      "scripts/openclaw-connector/connector.test.mjs",
+      "scripts/openclaw-connector/fixture-cli.mjs",
+      "scripts/openclaw-connector/peers.mjs",
+      "scripts/openclaw-connector/peers.test.mjs",
+      "server/drivers/acp/custom.test.ts",
+      "server/drivers/acp/custom.ts"
+    ]
+  },
+  "artifacts": {
+    "main": {
+      "kind": "main",
+      "stage": "/tmp/agentharbor-member-peers-20261204/main-d0fe8c7",
+      "fileCount": 1733,
+      "archive": "/tmp/agentharbor-member-peers-20261204/main-d0fe8c7.tar.gz",
+      "archiveSha256": "691fc25eae22f3033beb022e818c67bacedcfa8d50d5495176c434936a63ca2f",
+      "manifestSha256": "c319e207c3686b029cf32868ef074860c8e269fd381725f6cefab7aae2b4110e"
+    },
+    "connectors": {
+      "kind": "connectors",
+      "stage": "/tmp/agentharbor-member-peers-20261204/connectors-d0fe8c7",
+      "fileCount": 50,
+      "archive": "/tmp/agentharbor-member-peers-20261204/connectors-d0fe8c7.tar.gz",
+      "archiveSha256": "2736370154e99f251e778f763a5a3aef99587d4f59d4cb466e9e12bac190e27e",
+      "manifestSha256": "91c4c98422bade4db037068e00937b68be9cd36d4067050f3a3cef7fe55641ff"
+    },
+    "openclaw": {
+      "sourceCommit": "562d858ff9b2c3a7ad3bb235c1ff92ecdf6f6cf5",
+      "stage": "/tmp/agentharbor-member-peers-20261204/openclaw-562d858",
+      "localRelease": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/openclaw/releases/0.2.0-562d858",
+      "fileCount": 21,
+      "archiveSha256": "53315ac67df48560e67b35fe8a72e467bab65dc43fb4bb1a3bce7d3b10d5f276",
+      "manifestSha256": "38623f92e83c7da62f2391321eb6a161973040668998db2da589c787809c8702",
+      "readOnlyCheck": {
+        "connected": true,
+        "connectorVersion": "0.2.0",
+        "remoteVersion": "OpenClaw 2026.8.34 (d21cb74)",
+        "agent": "pinchymeow",
+        "workspace": "/root/.openclaw/workspace/pinchymeow"
+      },
+      "health": {
+        "app": "openmausbot",
+        "pid": 36213,
+        "static": true,
+        "capabilities": {
+          "guardedMessages": 1,
+          "guardedRequests": 1,
+          "guardedFullAccess": 1,
+          "guardedOnBehalfOf": 1
+        }
+      },
+      "configSha256": "fd95dadc3767575d82fffbad4a0b369e4fe7e3b23b50b5e29f0bb426eec3d9b6"
+    }
+  },
+  "configuration": {
+    "configSha256": "fd95dadc3767575d82fffbad4a0b369e4fe7e3b23b50b5e29f0bb426eec3d9b6",
+    "policySha256": "84a07189019d355b0b0a065ea0b92efab71f7cdab01b96b4ba32cf80cfed0d5d",
+    "connectorConfigSha256": {
+      "cue": "157cb24cbd5b09f3b8b1aef00d2293a09037abb16cb7e90ab8a597de027123c9",
+      "dsh": "d357ba1c77687a912d61989f79eaf9d3b276820b33cba623bf697cc73b35076a",
+      "openclaw": "f21ef1c921f78bc3a2885f53e34f6f9aec751a22d2612449a38595bef37e2c25",
+      "david": "62246346fb2e20b53a93172956ca5f5847655dcb0a07c5a6eb0c4ef335186a79"
+    },
+    "policy": {
+      "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0": [
+        "c5edff62-0089-4819-8efd-3c2aba95cdab",
+        "b7a36593-3b39-4414-acf8-0d2fe7b1088b",
+        "281b6f07-a856-4a31-bdfc-eda1cd070b18"
+      ],
+      "c5edff62-0089-4819-8efd-3c2aba95cdab": [
+        "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0",
+        "b7a36593-3b39-4414-acf8-0d2fe7b1088b",
+        "281b6f07-a856-4a31-bdfc-eda1cd070b18"
+      ],
+      "b7a36593-3b39-4414-acf8-0d2fe7b1088b": [
+        "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0",
+        "c5edff62-0089-4819-8efd-3c2aba95cdab",
+        "281b6f07-a856-4a31-bdfc-eda1cd070b18"
+      ],
+      "281b6f07-a856-4a31-bdfc-eda1cd070b18": [
+        "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0",
+        "c5edff62-0089-4819-8efd-3c2aba95cdab",
+        "b7a36593-3b39-4414-acf8-0d2fe7b1088b"
+      ]
+    },
+    "configuredDirectedPairs": 12,
+    "nativeGrants": [
+      "native:*",
+      "mcp:agents:coordinate_bots",
+      "mcp:agents:list_bots"
+    ],
+    "DSHSessionRouting": true,
+    "DSHPeerCollaboration": true,
+    "cueRule": {
+      "cueRoutineRevision": 23,
+      "ruleSaveEvidence": "Original Cue UI readback at 2026-12-04 18:36 Asia/Shanghai; user sent the rule update",
+      "workbenchTasks": [
+        "T-005",
+        "T-006"
+      ],
+      "turns": 2,
+      "peerCalls": 1,
+      "firstDispatchId": "59cf4211-d0aa-42c4-acfb-00be64c76d70",
+      "continuationDispatchId": "afd459cd-5f43-45d4-a97e-6010fc8c84d9",
+      "remoteLedger": "/var/lib/agentharbor-cue/trial-peer-9f48419/state.json"
+    },
+    "nodeLocal": "24.23.0",
+    "nodeRemote": "24.17.0",
+    "OpenClaw": "2026.8.34 (d21cb74)",
+    "dshRelay": "0.6.3",
+    "cueWorkbenchCommit": "2cf8c7c071f964036e488eaa495fdf5cb10c6b87",
+    "ATFCommit": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed",
+    "newRemoteBots": 0,
+    "newApiKeys": 0,
+    "newSchedulers": 0
+  },
+  "verification": {
+    "nodeConnectorTests": {
+      "passed": 52,
+      "failed": 0
+    },
+    "vitestAffectedTests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed",
+    "webAndServerBuild": "passed",
+    "packagedServerSmoke": "passed",
+    "newNativeRuntimeFixtures": {
+      "passed": 2,
+      "adapters": [
+        "dsh",
+        "openclaw"
+      ],
+      "allowedTargets": 2,
+      "selectedTargets": 1,
+      "realModelRequests": 0
+    },
+    "realPreproduction": [
+      {
+        "caller": "cue",
+        "runtimeTaskId": "d62f9371-3a68-406a-ac85-d916de5a0f45",
+        "elapsedSeconds": 88.7,
+        "peerCalls": 1,
+        "dshRemoteTurns": 1,
+        "originalDshSessionId": "session-fa15594d-8a56-4424-b0a4-f0e74a60c674",
+        "finalMessageId": "5367a14c-7caf-4835-b0ba-badb36f2322b",
+        "challengeDigest": "574cca44e213137de3dd8cfc20e950d30637f7a14fc82d5f0bd29866cf7d085e",
+        "restartReadback": true,
+        "evidenceSha256": "3315cd15bacdc3f30c465b9f53e024d31c433a50ae1f91dcb6b56216d349547d",
+        "scope": "isolated Runtime using original agents; not user acceptance"
+      },
+      {
+        "caller": "dsh",
+        "runtimeTaskId": "af68ef35-9d67-4dbd-be2d-d5ee3093591a",
+        "elapsedSeconds": 38.2,
+        "peerCalls": 1,
+        "dshRemoteTurns": 2,
+        "originalDshSessionId": "session-fa15594d-8a56-4424-b0a4-f0e74a60c674",
+        "finalMessageId": "76b262b0-bf3b-48cb-8795-c489abaa59e8",
+        "challengeDigest": "4cb1b439628f3c2c9a70145ef5de1ea629cf3cafbacbb8be8d7359cf73b8b384",
+        "restartReadback": true,
+        "evidenceSha256": "8d04ac16b6135c63b1dd84919976a72c0dd690b332aaadc37e1c20f2e42422d1",
+        "scope": "isolated Runtime using original agents; not user acceptance"
+      },
+      {
+        "caller": "openclaw",
+        "runtimeTaskId": "2fc00e90-07c3-466f-bd56-1c1472ff4c66",
+        "elapsedSeconds": 38.7,
+        "peerCalls": 1,
+        "dshRemoteTurns": 1,
+        "originalDshSessionId": "session-fa15594d-8a56-4424-b0a4-f0e74a60c674",
+        "finalMessageId": "e0079811-5116-427c-8f14-e09571f9ac4e",
+        "challengeDigest": "6c6261116198856641441356c5bf963ee6cf479ab57d5e7f60c3755445adb696",
+        "restartReadback": true,
+        "evidenceSha256": "f801da97b80daf9131632cc60c73c6480b2524604eebcaf69f483612338515df",
+        "scope": "isolated Runtime using original agents; not user acceptance"
+      }
+    ],
+    "previousRealDirection": "David->DSH->David retained; no new Grok task this turn",
+    "realDirectionsWithEvidence": 4,
+    "otherConfiguredDirectionsNotRealTested": 8,
+    "formal": {
+      "health": {
+        "app": "openmausbot",
+        "pid": 36213,
+        "static": true,
+        "capabilities": {
+          "guardedMessages": 1,
+          "guardedRequests": 1,
+          "guardedFullAccess": 1,
+          "guardedOnBehalfOf": 1
+        }
+      },
+      "members": 5,
+      "identitiesModelsAndDshLedgerPreserved": true,
+      "databases": {
+        "messages.db": "integrity_check: ok; online SQLite backup retained",
+        "runtime.db": "integrity_check: ok; online SQLite backup retained"
+      },
+      "fourConnectorReadOnlyChecks": "passed",
+      "openclawReadOnlyCheck": {
+        "connected": true,
+        "connectorVersion": "0.2.0",
+        "remoteVersion": "OpenClaw 2026.8.34 (d21cb74)",
+        "agent": "pinchymeow",
+        "workspace": "/root/.openclaw/workspace/pinchymeow"
+      },
+      "browser": "Existing logged-in tab reloaded; original members and David history visible; connection error banner absent",
+      "modelTasksSentToFormalRuntime": 0
+    },
+    "dot": {
+      "upstreamSha": "aff45858f22db4d37cd59124cf144db8173ebe3b",
+      "isolatedUpstreamTests": 6,
+      "targetedIssueReproductions": 2,
+      "oauthConnections": 0,
+      "eventSubscriptions": 0,
+      "realRoundTrips": 0
+    }
+  },
+  "headroom": {
+    "macUsedPercent": 49.72,
+    "vps": {
+      "backup": "/opt/agentharbor-cue/backups/20261204-member-peers-d0fe8c7",
+      "diskUsedPercent": 84.22,
+      "freeGiB": 9.46,
+      "filesVerified": 35,
+      "originalConnectorTurns": 3
+    }
+  },
+  "backups": {
+    "mac": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-member-peers-d0fe8c7",
+    "vpsCue": "/opt/agentharbor-cue/backups/20261204-member-peers-d0fe8c7"
+  },
+  "rollback": {
+    "procedure": "When all members are idle, restore only the affected instance configs and connector configs/policy from the named backup; restore original current links from links.json and Cue VPS current-link.txt. Restore previous member tool scopes through the owner API. Wait until launchctl bootout is complete before starting. Keep current databases, conversations, DSH bindings, and transport ledgers; do not replay unknown tasks. Write a new rollback record and mirror its pointer before declaring rollback complete.",
+    "oldDeployment": "20261204-shared-peers-9f48419",
+    "oldMainCommit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb",
+    "originalScopeEvidence": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-member-peers-d0fe8c7/members.json",
+    "newCodeCompatibility": "Additive DSH fields; no business DB migration. New OpenClaw peer ledger remains separate and must be preserved on rollback."
+  },
+  "incidents": [
+    "DSH native fixture first failed because its synthetic /sessions handler ignored the query string; fixed the fixture, reran native path successfully; not a production regression.",
+    "Installed OpenClaw current-symlink check initially exited without running the entrypoint; source fix 562d858 and added regression passed; installed fixed connector. Main stays d0fe8c7.",
+    "Native Cue input unavailable; user sent update; original Cue readback confirmed revision 23 before any test dispatch."
+  ],
+  "limitations": [
+    "Remote DSH cancellation remains local-wait cancellation only.",
+    "OpenClaw has no authoritative query for a lost ACP turn; unknown execution is retained without automatic resend.",
+    "Allowed recipients are not a new sandbox for their original native tools; read-only cooperation instructions and existing approvals remain in force.",
+    "12 directed pairs configured; 4 have real round-trip evidence; 8 not counted as tested.",
+    "Mac orchestration must be online for local DSH and continuations.",
+    "Dot research only; no actual Dot OAuth/Events connection yet."
+  ],
+  "evidenceDirectory": "/Users/vinson/Library/Application Support/AgentHarbor/deployment-records/evidence-20261204-member-peers-d0fe8c7",
+  "mirrors": [
+    "/Users/vinson/.codex/worktrees/agent-harbor-member-peers-20261204/docs/deployments/20261204-member-peers-d0fe8c7.json",
+    "/Users/vinson/Projects/github/vinson1101/agent-harbor/docs/deployments/20261204-member-peers-d0fe8c7.json",
+    "/Users/vinson/Library/Application Support/AgentHarbor/deployment-records/20261204-member-peers-d0fe8c7.json",
+    "/opt/agentharbor-david/deployment-records/20261204-member-peers-d0fe8c7.json",
+    "/opt/agentharbor-cue/deployment-records/20261204-member-peers-d0fe8c7.json"
+  ],
+  "status": {
+    "code": "committed locally; not pushed or merged",
+    "deployment": "deployed and exact-version/read-only/UI verified",
+    "userAcceptance": "pending"
+  },
+  "profileAssetsDeployment": {
+    "deploymentId": "20261204-native-avatars",
+    "record": "20261204-native-avatars.json",
+    "sha256": "fc82ad2c4ab4a10758bb73fa2270a1858e784440cc48d50c07e69ddc477613dd"
+  }
+}

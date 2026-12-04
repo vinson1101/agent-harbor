@@ -34,7 +34,7 @@
 1. `dispatch_one()` 的进程内 RLock 不能保护两个服务实例：两实例连接同一个临时 DB，同时读到 queued 消息，**同一 m1 实际 mock POST 2 次**。应使用既有账本的原子状态转换/租约，不把它的 worker 原样用于多实例部署。
 2. `finish()` 没检查会话停止状态：领取 final 消息后 stop，再 finish，结果为 **conversation=stopped、message=completed**。重复 finish 还会改 processed_at。接入应沿用当前任务版本与取消状态校验，明确“已经发出但晚到”的结果，不能把晚到结果恢复为业务成功。
 
-复现证据：`/tmp/agentharbor-member-peers-20261204/dot-bridge-boundaries.json`；正式交付时复制到本次验证附件。以上不否认其演示已互通，说明整套复制仍需改造。
+持久复现证据：`/Users/vinson/Library/Application Support/AgentHarbor/deployment-records/evidence-20261204-member-peers-d0fe8c7/dot-bridge-boundaries.json`。以上不否认其演示已互通，说明整套复制仍需改造。
 
 ## 具体还缺哪些接口
 
