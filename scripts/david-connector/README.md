@@ -18,8 +18,8 @@ lock and blocks new prompts while an earlier task remains unresolved.
 The existing server sends the authenticated eight-field `workbench.grok-wake.v1`
 event. David chooses his original execution UUID and uses his existing model and
 tools. The adapter grants only bounded task/material/progress/discussion/result
-actions; no publication, account changes or delegation are authorized by this
-connector. The server's HTTP 200 acceptance is not a completed task.
+actions; publication and account changes remain outside this connector. Version 0.2.0
+can negotiate the single allowed native peer described below. The server's HTTP 200 acceptance is not a completed task.
 
 Before ACP completes, it verifies task, owner, dispatch, delivery, original claim,
 execution UUID, artifact ID/version, source material and SHA-256 body. Workbench's
@@ -32,8 +32,8 @@ Stop ends local waiting. Remote execution can continue. Restoring the original
 ACP session with the exact prompt reconciles the existing request. Completed
 replay rereads authorization and the fixed result without dispatching again.
 A new follow-up creates a separate task, not a multi-round business task. Remote
-hard cancellation, attachment transfer, transcript import, reverse delegation,
-and automatic in-flight UI recovery are not implemented.
+hard cancellation, attachment transfer, transcript import, and automatic in-flight UI
+recovery are not implemented. Native peer delegation is opt-in; other targets remain unconnected.
 
 ## Configuration
 
@@ -88,3 +88,43 @@ receipts, unknown dispatch without resend, ACP process death, completed replay,
 original claim/digest rejection, separate follow-up task, and actual AgentHarbor
 Runtime restart readback. Real original-David validation and installed checks
 must be recorded separately, with user acceptance pending.
+
+## Native single-chat peer transport (0.2.0)
+
+For the explicitly authorized David → DSH → David route, add a single entry to
+local SSH config `peerTargets`: `[{"id":"<existing DSH member id>","name":"DSH 桌面"}]`.
+Grant David `toolScope: {"allow":["native:*","mcp:agents:coordinate_bots"]}`.
+Do not grant other host tools. No Grok Routine, webhook or model is changed.
+The prior native-only configuration still works with no peer delegation.
+
+`peer-bridge.mjs` starts only the `agents` MCP command supplied by the trusted
+local ACP host. Its credentials and command never cross SSH. The remote connector
+receives a one-session nonce and one permitted member ID. David chooses whether
+to submit the exact `agentharbor.peer-call.v1` envelope using its existing task
+result tool; only a verified claimed artifact can request `coordinate_bots`.
+Ordinary text or a literal @ never causes the connector to send a message.
+This is a connector tool-call transport, not a new Grok-native SDK tool.
+
+The bridge forces standing thread and reply/resume, rejects other tools/targets,
+requires an active prompt, and calls the actual native MCP tool. Runtime owns
+assignment identity, recipient execution, returned result and sender continuation.
+The peer request artifact is never displayed as a completed business answer.
+Runtime may recreate the low-level ACP session on continuation; the original
+user conversation and native task lineage remain the continuity authority.
+
+One immutable Workbench execution records each Grok turn: a peer request and the
+subsequent answer therefore use two tasks, linked through the native task lineage.
+This does not introduce another coordination ledger. The existing connector ledger
+stores verified artifact and delivery receipts. A lost native receipt is marked
+unknown and is never blindly resent, including after restart; manual reconciliation
+is currently required. Stop prevents an unissued call but does not cancel work
+already received by DSH or Grok. Mac must be online to bridge and continue.
+
+Validation: existing tests plus `peer.test.mjs`; `verify-peers.mjs` exercises real
+native Runtime and MCP against disposable Grok/DSH substitutes. The separate
+`verify-live-peers.mjs --authorized-real-agents` check uses a disposable harness
+with explicitly provided original connector configs; it sends real tasks, binds
+the existing DSH session, and proves a Mac-only random file value returns to Grok.
+It requires `--ssh-config`, `--dsh-config`, `--dsh-entry`, `--evidence` and preserves
+redacted evidence outside the disposable harness. Never treat substitute tests as
+real-agent acceptance. No credentials belong in these evidence records.

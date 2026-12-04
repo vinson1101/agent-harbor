@@ -173,7 +173,7 @@ export async function launchWorkbenchFixture({ dropReceipts = [], dropBeforeDisp
       await until(() => requests.filter(entry => entry.path === path).length > baseline, 'David connector did not poll the accepted dispatch');
       return wake;
     }
-    function readResult(wake, inputDigest) {
+    function readResult(wake, inputDigest, body) {
       const execution = executionId(wake.dispatchId);
       const delivered = task(wake.taskId);
       assert.equal(delivered.state, 'delivered');
@@ -182,14 +182,14 @@ export async function launchWorkbenchFixture({ dropReceipts = [], dropBeforeDisp
       assert.equal(delivered.artifacts.length, 1);
       const [artifact] = delivered.artifacts;
       assert.deepEqual([artifact.actor, artifact.deliveryId, artifact.dispatchId, artifact.executionId, artifact.contentDigest],
-        [ownerId, wake.deliveryId, wake.dispatchId, execution, `sha256:${digest(resultText)}`]);
+        [ownerId, wake.deliveryId, wake.dispatchId, execution, `sha256:${digest(body)}`]);
       const reference = service.material(artifact.sourceRef, [userId]);
-      assert.equal(reference.body, resultText);
+      assert.equal(reference.body, body);
       return { taskId: wake.taskId, deliveryId: wake.deliveryId, dispatchId: wake.dispatchId, executionId: execution,
         artifactId: artifact.artifactId, artifactVersion: artifact.artifactVersion, contentDigest: artifact.contentDigest,
         inputDigest, sourceRef: artifact.sourceRef, userAcceptance: 'pending' };
     }
-    async function complete(wake, inputText) {
+    async function complete(wake, inputText, body = resultText) {
       const sourceTask = await callback(wake, 'read_task');
       assert.equal(sourceTask.taskId, wake.taskId);
       assert.equal(sourceTask.deliveryId, wake.deliveryId);
@@ -202,9 +202,9 @@ export async function launchWorkbenchFixture({ dropReceipts = [], dropBeforeDisp
       const claim = await callback(wake, 'claim_task', { expectedVersion: sourceTask.version, idempotencyKey: `${execution}-claim` });
       assert.equal(claim.state, 'completed');
       const result = await callback(wake, 'submit_result', { expectedVersion: claim.result.version,
-        idempotencyKey: `${execution}-result`, summary: '合成回执', body: resultText });
+        idempotencyKey: `${execution}-result`, summary: '合成回执', body });
       assert.equal(result.state, 'completed');
-      return readResult(wake, material.contentDigest);
+      return readResult(wake, material.contentDigest, body);
     }
     return { config, configPath, submitterTokenFile, service, pins, close, requests, accepted, complete, wakeCount: () => wakes.length,
       taskCount: () => service.atf.all().length, dispatchCount: () => service.dispatch.all().length, tick: () => service.dispatch.tick() };

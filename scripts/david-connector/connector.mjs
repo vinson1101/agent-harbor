@@ -6,8 +6,9 @@ import { isAbsolute, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
+import { parsePeerCall, peerContext, peerInstructions } from './peer-protocol.mjs';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 const id = x => typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
 const digest = x => 'sha256:' + createHash('sha256').update(x).digest('hex');
 const fail = code => { throw new ConnectorError(code); };
@@ -34,10 +35,11 @@ async function privateRead(path, maxSize = 4 * 1024 * 1024) {
 }
 
 export class Connector {
-  constructor(config, notify = () => {}) {
+  constructor(config, notify = () => {}, callPeer) {
     this.config = validateConfig(config); this.notify = notify;
     this.fingerprint = digest(JSON.stringify([config.baseUrl, config.repositoryId, config.routeId, config.ownerId, config.runtimeDb]));
     this.active = new Map(); this.reloaded = new Set(); this.discovery = new Set();
+    this.peerContexts = new Map(); this.callPeer = callPeer;
   }
   async request(path, body, key) {
     const token = (await privateRead(this.config.tokenFile, 4096)).trim();
@@ -194,11 +196,13 @@ export class Connector {
         if (current.dispatch.state !== 'completed') fail('RESULT_NO_LONGER_AVAILABLE');
         const verified = await this.result(turn, current);
         if (verified.artifactId !== turn.result.artifactId || verified.artifactVersion !== turn.result.artifactVersion || verified.contentDigest !== turn.result.contentDigest) fail('RESULT_BINDING_MISMATCH');
-        this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
+        if (!turn.peerCall) this.text(sessionId, turn.result.text);
+        return { stopReason: 'end_turn' };
       }
       if (turn && !turn.finished && turn.text !== text) fail('RESUME_ORIGINAL_TEXT_ONLY');
       if (!turn || turn.finished) {
-        turn = { id: randomUUID(), text, inputDigest: digest(text), startedAt: new Date().toISOString(), finished: false };
+        turn = { id: randomUUID(), text, inputDigest: digest(text), startedAt: new Date().toISOString(), finished: false,
+          ...(this.peerContexts.has(sessionId) ? { peerContext: this.peerContexts.get(sessionId) } : {}) };
         session.turns.push(turn); await this.save(state);
       }
       this.update(sessionId, { sessionUpdate: 'tool_call', toolCallId: turn.id, kind: 'other', title: 'David：投递并等待真实成果', status: 'in_progress' });
@@ -212,7 +216,8 @@ export class Connector {
         });
         const receipt = await this.operation(state, turn, 'create', '/v1/tasks', {
           goal: '完成 AgentHarbor 发来的这条文本任务；仅按给定材料答复。', ownerRouteId: this.config.routeId,
-          deliverable: '按用户要求完成一份文本回复，保留指定事实与格式。只使用给定材料与任务回调，不浏览其他资料、不对外发布、不变更账户、不委派其他 Agent，不代替用户验收。先领取，再提交一条简短讨论和文本成果；写入未知时只查原回执，不换键重发。',
+          deliverable: '按用户要求完成一份文本回复，保留指定事实与格式。只使用给定材料与任务回调，不浏览其他资料、不对外发布、不变更账户、不代替用户验收。先领取，再提交一条简短讨论和文本成果；写入未知时只查原回执，不换键重发。' +
+            (turn.peerContext ? peerInstructions(turn.peerContext) : '本轮未授予协作工具，不委派其他 Agent。'),
           allowedActions: ['read_materials', 'report_progress', 'post_message', 'submit_artifact'], materialRefs: [material.result.materialId],
           sourceRecord: { recordId: record.result.recordId, recordVersion: record.result.version },
         });
@@ -234,7 +239,29 @@ export class Connector {
       while (!abort.signal.aborted) {
         const task = await this.task(turn);
         if (task.dispatch.state === 'completed') {
-          turn.result = await this.result(turn, task); turn.finished = true; await this.save(state);
+          turn.result = await this.result(turn, task);
+          let args;
+          try { args = parsePeerCall(turn.result.text, turn.peerContext); } catch { fail('PEER_ARTIFACT_REFUSED'); }
+          if (args) {
+            if (!this.callPeer || !this.peerContexts.has(sessionId)) fail('PEER_CONTEXT_UNAVAILABLE');
+            if (turn.peerCall?.phase === 'sending') fail('PEER_RECEIPT_UNKNOWN_NO_RESEND');
+            if (!turn.peerCall) {
+              turn.peerCall = { phase: 'sending', arguments: args, requestId: randomUUID() };
+              await this.save(state);
+              this.update(sessionId, { sessionUpdate: 'tool_call', toolCallId: turn.peerCall.requestId, kind: 'other', title: 'coordinate_bots：David 请求 DSH 协作', status: 'in_progress', rawInput: args });
+              turn.peerCall.receipt = await this.callPeer({ sessionId, nonce: this.peerContexts.get(sessionId).nonce, requestId: turn.peerCall.requestId, arguments: args });
+              turn.peerCall.phase = 'received'; await this.save(state);
+            }
+            const receipt = turn.peerCall.receipt;
+            let body;
+            try { body = JSON.parse(receipt.content.filter(part => part.type === 'text').map(part => part.text).join('\n')); } catch { fail('PEER_RECEIPT_INVALID'); }
+            if (receipt.isError || body.error || !body.receipts?.some(item => item.botId === args.bot_ids[0] && ['queued', 'injected'].includes(item.outcome) && item.requestId)) fail('PEER_DELIVERY_NOT_CONFIRMED');
+            turn.finished = true; await this.save(state);
+            this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.peerCall.requestId, title: 'DSH 已接收；原生任务树等待结果后续接 David', status: 'completed', rawOutput: body });
+            this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.id, title: `${turn.taskId}：David 协作请求已验证并交给原生任务树`, status: 'completed' });
+            return { stopReason: 'end_turn' };
+          }
+          turn.finished = true; await this.save(state);
           this.update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: turn.id, title: `${turn.taskId}：David 成果已核对，待用户验收`, status: 'completed' });
           this.text(sessionId, turn.result.text); return { stopReason: 'end_turn' };
         }
@@ -260,11 +287,15 @@ export class Connector {
         const unlock = await this.lock();
         try { const state = await this.read(); state.sessions[sessionId] = { turns: [] }; await this.save(state); } finally { await unlock(); }
       }
+      if (params._meta?.agentharborPeerContext) this.peerContexts.set(sessionId, peerContext(params._meta.agentharborPeerContext));
       return { sessionId, ...options() };
     }
     if (method === 'session/load' || method === 'session/resume') {
       if (!id(params.sessionId) || !(await this.read()).sessions[params.sessionId]) fail('SESSION_NOT_FOUND');
-      this.reloaded.add(params.sessionId); return options();
+      this.reloaded.add(params.sessionId);
+      if (params._meta?.agentharborPeerContext) this.peerContexts.set(params.sessionId, peerContext(params._meta.agentharborPeerContext));
+      else this.peerContexts.delete(params.sessionId);
+      return options();
     }
     if (method === 'session/set_config_option') {
       if (params.configId !== 'model' || !['agent-default', 'david-session'].includes(params.value)) fail('MODEL_MANAGED_BY_DAVID');
@@ -282,18 +313,34 @@ async function main() {
   if (i < 0 || !process.argv[i + 1]) fail('CONFIG_REQUIRED');
   const config = JSON.parse(await privateRead(process.argv[i + 1]));
   const out = value => process.stdout.write(JSON.stringify(value) + '\n');
-  const connector = new Connector(config, out);
+  const pending = new Map();
+  const callPeer = params => new Promise((resolve, reject) => {
+    const id = 'peer-' + params.requestId;
+    const timer = setTimeout(() => { pending.delete(id); reject(new ConnectorError('PEER_RECEIPT_UNKNOWN_NO_RESEND')); }, 45000);
+    pending.set(id, { resolve, reject, timer });
+    out({ jsonrpc: '2.0', id, method: 'agentharbor/coordinate_bots', params });
+  });
+  const connector = new Connector(config, out, callPeer);
   if (process.argv.includes('--check')) { out(await connector.check()); return; }
   const lines = createInterface({ input: process.stdin });
   lines.on('line', line => {
     let m;
     try { if (line.length > 65536) fail('ACP_REQUEST_TOO_LARGE'); m = JSON.parse(line); }
     catch { out({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'INVALID_ACP_REQUEST' } }); return; }
+    if (!m.method && pending.has(m.id)) {
+      const wait = pending.get(m.id); pending.delete(m.id); clearTimeout(wait.timer);
+      if (m.error) wait.reject(new ConnectorError('PEER_RECEIPT_UNKNOWN_NO_RESEND')); else wait.resolve(m.result);
+      return;
+    }
     Promise.resolve().then(() => connector.handle(m.method, m.params)).then(
       result => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, result }); },
       error => { if (m.id !== undefined) out({ jsonrpc: '2.0', id: m.id, error: { code: -32000, message: error instanceof ConnectorError ? error.code : 'CONNECTOR_STORAGE_OR_PROTOCOL_ERROR' } }); },
     );
   });
-  lines.on('close', () => { for (const abort of connector.active.values()) abort.abort(); });
+  lines.on('close', () => {
+    for (const abort of connector.active.values()) abort.abort();
+    for (const wait of pending.values()) { clearTimeout(wait.timer); wait.reject(new ConnectorError('PEER_RECEIPT_UNKNOWN_NO_RESEND')); }
+    pending.clear();
+  });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main().catch(() => { console.error('David connector could not start; check private config and local task service.'); process.exitCode = 1; });
