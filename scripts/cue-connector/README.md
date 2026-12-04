@@ -164,5 +164,7 @@ lists are rejected because the connector does not mount host tools into Cue.
 Do not use a temporary `/var/tmp` release or `/tmp` Cue client for the persistent
 installation. Preserve the existing callback identity, secret and filter. The
 Cue worker may copy the already verified Python client into its private durable
-directory and must retain event/result/state files. Replaying completed receipts
+directory. Keep results and redacted state durable; capability-bearing events
+continue to use the existing private temporary-file handling. Do not migrate old
+events or persist capabilities in state. Replaying completed receipts
 is a readback; it is not permission to dispatch another task.
