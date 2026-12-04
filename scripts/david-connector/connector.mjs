@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { parsePeerCall, peerContext, peerInstructions } from './peer-protocol.mjs';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 const id = x => typeof x === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(x);
 const digest = x => 'sha256:' + createHash('sha256').update(x).digest('hex');
 const fail = code => { throw new ConnectorError(code); };

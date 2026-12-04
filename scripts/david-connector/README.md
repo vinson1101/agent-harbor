@@ -18,7 +18,7 @@ lock and blocks new prompts while an earlier task remains unresolved.
 The existing server sends the authenticated eight-field `workbench.grok-wake.v1`
 event. David chooses his original execution UUID and uses his existing model and
 tools. The adapter grants only bounded task/material/progress/discussion/result
-actions; publication and account changes remain outside this connector. Version 0.2.0
+actions; publication and account changes remain outside this connector. Version 0.2.1
 can negotiate the single allowed native peer described below. The server's HTTP 200 acceptance is not a completed task.
 
 Before ACP completes, it verifies task, owner, dispatch, delivery, original claim,
@@ -94,7 +94,8 @@ must be recorded separately, with user acceptance pending.
 For the explicitly authorized David → DSH → David route, add a single entry to
 local SSH config `peerTargets`: `[{"id":"<existing DSH member id>","name":"DSH 桌面"}]`.
 Grant David `toolScope: {"allow":["native:*","mcp:agents:coordinate_bots"]}`.
-Do not grant other host tools. No Grok Routine, webhook or model is changed.
+Do not grant other host tools. The existing Grok Routine must permit this bounded
+DSH collaboration via its result callback. Its webhook and model stay unchanged.
 The prior native-only configuration still works with no peer delegation.
 
 `peer-bridge.mjs` starts only the `agents` MCP command supplied by the trusted
@@ -102,6 +103,9 @@ local ACP host. Its credentials and command never cross SSH. The remote connecto
 receives a one-session nonce and one permitted member ID. David chooses whether
 to submit the exact `agentharbor.peer-call.v1` envelope using its existing task
 result tool; only a verified claimed artifact can request `coordinate_bots`.
+The callback `arguments.body` is a string containing `JSON.stringify(peer)`,
+not a nested object. Encode the outer HTTP body normally; its arguments contain
+only `expectedVersion`, `idempotencyKey`, `summary`, and `body`.
 Ordinary text or a literal @ never causes the connector to send a message.
 This is a connector tool-call transport, not a new Grok-native SDK tool.
 

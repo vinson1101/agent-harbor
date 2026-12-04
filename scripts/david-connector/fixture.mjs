@@ -206,7 +206,7 @@ export async function launchWorkbenchFixture({ dropReceipts = [], dropBeforeDisp
       assert.equal(result.state, 'completed');
       return readResult(wake, material.contentDigest, body);
     }
-    return { config, configPath, submitterTokenFile, service, pins, close, requests, accepted, complete, wakeCount: () => wakes.length,
+    return { config, configPath, submitterTokenFile, service, pins, close, requests, accepted, complete, callback, task, wakeCount: () => wakes.length,
       taskCount: () => service.atf.all().length, dispatchCount: () => service.dispatch.all().length, tick: () => service.dispatch.tick() };
   } catch (error) {
     await close();

@@ -23,6 +23,28 @@ test('only exact negotiated tool artifacts can call the single allowed peer', ()
   }
 });
 
+test('callback rejects an object body before writing; a serialized peer body reaches native coordination', async t => {
+  const fixture = await launchWorkbenchFixture(); t.after(fixture.close);
+  const calls = [], ctx = context();
+  const connector = new Connector(fixture.config, undefined, async args => { calls.push(args); return receipt; });
+  const { sessionId } = await connector.handle('session/new', { _meta: { agentharborPeerContext: ctx } });
+  const pending = connector.prompt(sessionId, [{ type: 'text', text: 'Ask DSH to read the test file' }]);
+  void pending.catch(() => {});
+  t.after(async () => { await connector.handle('session/cancel', { sessionId }); await pending.catch(() => {}); });
+  const wake = await fixture.accepted();
+  const task = await fixture.callback(wake, 'read_task');
+  const claimed = await fixture.callback(wake, 'claim_task', { expectedVersion: task.version, idempotencyKey: `${wake.dispatchId}-claim` });
+  const args = { expectedVersion: claimed.result.version, idempotencyKey: `${wake.dispatchId}-result`, summary: 'Request DSH', body: JSON.parse(envelope(ctx)) };
+  await assert.rejects(fixture.callback(wake, 'submit_result', args), /INVALID_INPUT/);
+  assert.equal(fixture.task(wake.taskId).artifacts.length, 0);
+  assert.equal(calls.length, 0);
+  const submitted = await fixture.callback(wake, 'submit_result', { ...args, body: envelope(ctx) });
+  assert.equal(submitted.state, 'completed');
+  assert.equal((await pending).stopReason, 'end_turn');
+  assert.equal(calls.length, 1);
+  assert.equal(fixture.task(wake.taskId).artifacts.length, 1);
+});
+
 test('SSH mediator keeps host tools local and limits calls to an active negotiated turn', async () => {
   const up = [], down = [], calls = [];
   let closed = 0;
