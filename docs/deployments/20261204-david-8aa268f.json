@@ -1,0 +1,272 @@
+{
+  "deployment_id": "20261204-david-8aa268f",
+  "time": "2026-12-04T11:38:24.769258+08:00",
+  "environment": "Mac AgentHarbor + persistent David connector on existing VPS Workbench",
+  "上线版本": "AgentHarbor cf7d680 + David 0.1.0 @ 8aa268f74565cfb633332b731cc7dd11bc2ad4d5",
+  "上线原因": "Add original David session for ordinary bounded text tasks with persistent task/results on VPS.",
+  "previous_deployment": {
+    "deployment_id": "20261204-cue-aea9c53",
+    "record": "20261204-cue-aea9c53.json",
+    "record_sha256": "e8e2a4a3a5b7f9abf15416bdec4d56dbfeb043a2de0f66961dc704e4f69624eb",
+    "source_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb",
+    "cue_source_commit": "aea9c5311cfe9f985b6f27a9c9feb73385dc60de",
+    "status": "deployed and verified on Mac and VPS; user acceptance pending"
+  },
+  "main_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/20261203-dsh-sessions-cf7d680.tar.gz",
+    "sha256": "a23b77ec60584e5a4589a3beb1e844fb26fa3a86147f9e7d2173ccea42299a8a",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/releases/20261203-dsh-sessions-cf7d680",
+    "manifest_sha256": "1af8c3a82d1b418105ceafb2a54539813fe60ef0317faa2d9c4f1662757a1aa4"
+  },
+  "dsh_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/dsh-connector-0.2.0-cf7d680.tar",
+    "sha256": "3042f2affbd955f0678f2ca6c8224d3f78430f6a59ed2e56fca2b95e78598949",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/dsh/releases/0.2.0-cf7d680",
+    "manifest_sha256": "74e1aa75f26c8853140b2c5b2df3b654e63dbae0d40357f6eac31f816c10a27b",
+    "source_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb"
+  },
+  "openclaw_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/openclaw-fb4f415.tar",
+    "sha256": "8e82e9b724c42270ba136a359a25144a3526af69de77aa0ec71eb76c11543297",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/openclaw/releases/0.1.0-fb4f415",
+    "manifest_sha256": "2fc4f9bc3dcc097f96c37144d70ce3fa894e3fec85e20b1c7b80b3ac71bd9783",
+    "source": {
+      "source_repository": "/Users/vinson/.codex/worktrees/agent-harbor-pinchymeow-20261203",
+      "source_branch": "codex/pinchymeow-connector",
+      "source_commit": "fb4f415128aa2975ebc9a113b585296b5e03097f",
+      "base_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb",
+      "clean": true,
+      "version": "0.1.0",
+      "changed_paths": [
+        "scripts/openclaw-connector/README.md",
+        "scripts/openclaw-connector/connector.mjs",
+        "scripts/openclaw-connector/connector.test.mjs",
+        "scripts/openclaw-connector/verify-real.mjs"
+      ]
+    }
+  },
+  "cue_artifact": {
+    "source": "aea9c5311cfe9f985b6f27a9c9feb73385dc60de",
+    "base": "fb4f415128aa2975ebc9a113b585296b5e03097f",
+    "branch": "codex/cue-production",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-cue-production-20261204",
+    "clean": true,
+    "archive": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/cue-aea9c53.tar",
+    "sha256": "f1af8e9a0b27ab0601a724da7635da1ad70596e8661379112993147bb0ccfe17",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/cue/releases/0.2.0-aea9c53",
+    "manifest_sha256": "eeb6d529f489a3e0c09085c7512f56b503fc888b23818d552393637a4c2325d2"
+  },
+  "david_artifact": {
+    "source": "8aa268f74565cfb633332b731cc7dd11bc2ad4d5",
+    "base": "d6743ab5e4bd2492bc145dda2195f40478a6ec19",
+    "branch": "codex/david-connector",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-david-connector-20261204",
+    "clean": true,
+    "archive": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/david-8aa268f.tar",
+    "sha256": "74b86422c6c98640f2dc3acd8c914442ceedcf9d38ce2ebf8cd2e20ab8f6d1ce",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/david/releases/0.1.0-8aa268f",
+    "manifest_sha256": "2272a40d00f707f296e84a4496e920ca74d30469c2845073c860769ed5566b53"
+  },
+  "configuration": {
+    "node_version": "24.23.0",
+    "node_sha256": "894ae01870116658d6b7e55b0af48100b27f2929cd42a9da3b75be23efa7197e",
+    "app_config_sha256": "8f50b9cc03123dc7198e004faeddabb31c935020f49a25b9ca5e0cb06a118db3",
+    "connector_config_sha256": "21860cd22352a3b17f01c5942f48baf60b368eb9785352cf0f1613b93220665b",
+    "launch_agent_sha256": "260c4d6a2edff4157f2433c32b425d6eec59aedf45d9085fd8a3c8fec2becd1c",
+    "bot_id": "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0",
+    "thread_id": "f9bd6239-040a-4519-a769-e8aa1e4df3ed",
+    "memoryUpkeep": false,
+    "toolScope": {
+      "allow": [
+        "native:*"
+      ]
+    },
+    "promptMode": "message-only",
+    "model": "david-session",
+    "credential_location": "task creator credential remains only on VPS; existing short task capabilities used by David"
+  },
+  "remote": {
+    "source": "8aa268f74565cfb633332b731cc7dd11bc2ad4d5",
+    "release": "/opt/agentharbor-david/releases/0.1.0-8aa268f",
+    "config": "/etc/agentharbor-david/connector.json",
+    "state": "/var/lib/agentharbor-david/connector-state",
+    "configSha256": "c7c3d52d643002e4ad9cab1069133e5249bdbf6b59721e1f4654e9ebe7fa3d6f",
+    "manifestSha256": "2272a40d00f707f296e84a4496e920ca74d30469c2845073c860769ed5566b53",
+    "artifactSha256": "74b86422c6c98640f2dc3acd8c914442ceedcf9d38ce2ebf8cd2e20ab8f6d1ce",
+    "probe": {
+      "connected": true,
+      "connectorVersion": "0.1.0",
+      "repositoryId": "personal-workbench",
+      "routeId": "grok-david-g00"
+    },
+    "diskUsedPercent": 83.8,
+    "existingServicesPreserved": true,
+    "webhookAndNetworkUnchanged": true,
+    "nodeVersion": "v24.17.0",
+    "nodeSha256": "62d66443847de1f527f74afe715900b12884ace52136dc9cd8e91e61acc2f527",
+    "workbenchSource": "01c0c0f7123f1b1420a59159b6602c8aa40a980c",
+    "atfSource": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed",
+    "backup": "/opt/agentharbor-david/backups/pre-install",
+    "status": "fixed persistent release installed; completed-result replay passed after moving state; original Grok/Cue services and network unchanged"
+  },
+  "verification": {
+    "node_tests": 7,
+    "isolated_runtime": "passed; four lost receipts recovered, repeat without writes, ACP in-flight process recovery, completed Runtime restart readback",
+    "real_workflow": {
+      "path": "/Users/vinson/Projects/local/agent-harbor-david-production-20261204/live-trial.json",
+      "sha256": "9297543bc5484832c949c25797c46b6bc220fbaa4ae27aed29e2ca2f490905f4",
+      "ordinary_text": true,
+      "restart_readback": true,
+      "duration_seconds": 234,
+      "model_tasks": 1,
+      "platform_ui": "Grok native UI not used; original server receipts, claim and artifact independently verified"
+    },
+    "remote": {
+      "passed": true,
+      "phase": "persistent release",
+      "taskId": "T-004",
+      "dispatchId": "aae9fc7a-61ec-4d93-b935-cb22e29b92db",
+      "deliveryId": "1282c7c8-0bd2-44b8-b9f5-3d51162ace08",
+      "sessionId": "d559b81b-c2e0-4870-bbd3-1cdfecdcf5ff",
+      "result": {
+        "text": "行动清单（按日期排序）\n\n1. 12月4日 16:00\n   - 负责人：小周\n   - 事项：整理参会名单\n   - 交付物：参会名单\n\n2. 12月5日 14:00\n   - 负责人：小陈\n   - 事项：准备演示材料\n   - 交付物：演示材料\n\n3. 12月6日 10:00\n   - 负责人：小林\n   - 事项：确认会议议程\n   - 交付物：会议议程",
+        "artifactId": "1d4e9aea-5d16-4966-85b5-b9a8ec551b6b",
+        "artifactVersion": 1,
+        "contentDigest": "sha256:571b8f645cee5a7e7e84bdc34b4abf4f173ccc50ca4b54ca6e7ec47523288932",
+        "sourceRef": "agent-result-6b9e2f5f-3345-4ee7-8243-b472753afeff",
+        "executionId": "abeffd5a-72b5-4fb1-9c66-c06e1e20b6bf",
+        "userAcceptance": "pending"
+      },
+      "counts": {
+        "claim": 1,
+        "create": 1,
+        "messages": 1,
+        "result": 1
+      },
+      "completedReplayWrites": 0,
+      "completedReplayWebhook": 0,
+      "originalRowsPreserved": true,
+      "existingServicePidsPreserved": true,
+      "userAcceptance": "pending",
+      "realInFlightRecovery": false
+    },
+    "ssh_probe": {
+      "connected": true,
+      "connectorVersion": "0.1.0",
+      "repositoryId": "personal-workbench",
+      "routeId": "grok-david-g00"
+    },
+    "health_before": {
+      "app": "openmausbot",
+      "pid": 71524,
+      "static": true,
+      "capabilities": {
+        "guardedMessages": 1,
+        "guardedRequests": 1,
+        "guardedFullAccess": 1,
+        "guardedOnBehalfOf": 1
+      }
+    },
+    "health_after": {
+      "app": "openmausbot",
+      "pid": 79427,
+      "static": true,
+      "capabilities": {
+        "guardedMessages": 1,
+        "guardedRequests": 1,
+        "guardedFullAccess": 1,
+        "guardedOnBehalfOf": 1
+      }
+    },
+    "provider": {
+      "state": "available",
+      "version": "AgentHarbor David connector 0.1.0",
+      "authenticated": true
+    },
+    "existing_members_preserved": true,
+    "existing_messages_preserved": true,
+    "dsh_ledger_preserved": true,
+    "pinchy_config_preserved": true,
+    "cue_config_preserved": true,
+    "live_UI": {
+      "passed": true,
+      "url": "http://127.0.0.1:18879/",
+      "observed": "David · G00 entry and message composer opened; all four previous members remain; no model task sent by installation"
+    },
+    "user_acceptance": "pending",
+    "pinned_dependency_files": {
+      "workbench": {
+        "matched": true,
+        "files": 74
+      },
+      "atf": {
+        "matched": true,
+        "files": 102
+      }
+    }
+  },
+  "data": {
+    "before_message_threads": {
+      "412d3fe6-5d81-47c3-8701-f2d971d044d9": {
+        "count": 4,
+        "sha256": "b2eb939590ebf162d33251603fd5c6955a8c5db368b8d92206512a3e38497106"
+      },
+      "612cb3d1-39cc-4b0f-8310-bc0a32af4ce7": {
+        "count": 20,
+        "sha256": "89e3eb364b3f5fa5b8b8ab57be8e2cd175f2a4c41ef33168dedef58d0de2dd94"
+      },
+      "85e50523-7c84-4e39-b8cc-7a161212146c": {
+        "count": 3,
+        "sha256": "634c940ba1d96e896726535d69d58024fb850ec41fa59c79ae323299851df0d3"
+      },
+      "e6eb7106-10c8-4cf7-8a33-de01c38b05e3": {
+        "count": 5,
+        "sha256": "0cc61101033bb97263089976077735894f94ee7c2bfe296287dff0d47d178628"
+      }
+    },
+    "after_message_threads": {
+      "412d3fe6-5d81-47c3-8701-f2d971d044d9": {
+        "count": 4,
+        "sha256": "b2eb939590ebf162d33251603fd5c6955a8c5db368b8d92206512a3e38497106"
+      },
+      "612cb3d1-39cc-4b0f-8310-bc0a32af4ce7": {
+        "count": 20,
+        "sha256": "89e3eb364b3f5fa5b8b8ab57be8e2cd175f2a4c41ef33168dedef58d0de2dd94"
+      },
+      "85e50523-7c84-4e39-b8cc-7a161212146c": {
+        "count": 3,
+        "sha256": "634c940ba1d96e896726535d69d58024fb850ec41fa59c79ae323299851df0d3"
+      },
+      "e6eb7106-10c8-4cf7-8a33-de01c38b05e3": {
+        "count": 5,
+        "sha256": "0cc61101033bb97263089976077735894f94ee7c2bfe296287dff0d47d178628"
+      }
+    }
+  },
+  "headroom": {
+    "mac_used_percent": 49.13,
+    "mac_free_gib": 471.16
+  },
+  "rollback": {
+    "mac_backup": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-david-8aa268f",
+    "procedure": "Settle active tasks; hide David member while retaining history. Stop only AgentHarbor and restore backup config, restart same plist. Leave existing Grok and Cue services, Routine and network untouched; remove only the David member routing after pending requests settle. Preserve VPS data, task receipts and all Mac databases/DSH ledger; do not overwrite them with old backups."
+  },
+  "incidents": [
+    "Initial isolated fixture used Cue-style HTTP 202 acceptance; corrected to pinned Grok transport HTTP 200 before passing all tests. No real request was involved."
+  ],
+  "limitations": [
+    "One prompt creates one execution task; tasks are globally serialized for this original David session.",
+    "Stop only ends local waiting; attachments, reverse delegation, same-business-task multi-round orchestration, remote hard stop and real in-flight platform recovery are not accepted.",
+    "Task/result storage and callbacks run on VPS, but the AgentHarbor UI and task submission still require the Mac online.",
+    "Real workflow uses disposable AgentHarbor and original David; installed user app receives only read-only checks.",
+    "Cue/David reverse delegation to DSH or other AgentHarbor members is not connected; host computer/MCP tools are not passed through."
+  ],
+  "authorization": "User in 01a234ad-5bfa-7072-86d4-467448340cdf explicitly requested formal original Grok main Bot David integration; existing identity, route, authentication and tools preserved.",
+  "status": "deployed and verified on Mac and VPS; user acceptance pending",
+  "record_mirrors": [
+    "Mac installation ledger",
+    "AgentHarbor David worktree",
+    "AgentHarbor main worktree",
+    "VPS /opt/agentharbor-david/deployment-records"
+  ]
+}
