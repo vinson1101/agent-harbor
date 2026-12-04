@@ -1,12 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, symlinkSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routeMessage, sessionKey, validateConfig } from './connector.mjs';
 
 const config = { host: 'openclaw-vps', agent: 'pinchymeow', namespace: 'agentharbor', workspace: '/remote/pinchymeow' };
 test('reports installed version without waiting on SSH or reading private configuration', () => {
   const text = execFileSync(process.execPath, [fileURLToPath(new URL('./connector.mjs', import.meta.url)), '--version'], { encoding: 'utf8', timeout: 2000 });
+  assert.equal(text.trim(), 'AgentHarbor OpenClaw connector 0.2.0');
+});
+test('installed current symlink executes the same read-only version entry', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'openclaw-entry-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const entry = join(dir, 'current.mjs'); symlinkSync(fileURLToPath(new URL('./connector.mjs', import.meta.url)), entry);
+  const text = execFileSync(process.execPath, [entry, '--version'], { encoding: 'utf8', timeout: 2000 });
   assert.equal(text.trim(), 'AgentHarbor OpenClaw connector 0.2.0');
 });
 test('pins the real Agent and isolates conversation workspaces across restarts', () => {
