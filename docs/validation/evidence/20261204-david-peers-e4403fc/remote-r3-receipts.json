@@ -1,0 +1,68 @@
+[
+  {
+    "id": "3293a124-3217-4fdd-af63-1353baa6795b",
+    "startedAt": "2026-12-04T06:06:18.334Z",
+    "taskId": "T-008",
+    "deliveryId": "a393fd65-5c2d-4b69-b109-f5c4c77b1f06",
+    "dispatchId": "f7913cf4-9338-46f4-97b9-9d69097a664c",
+    "inputDigest": "sha256:1e740ced5f150a95281d1633015d3d2680e1247be3238ecb5711dad4578a10de",
+    "finished": true,
+    "sessionId": "9ad94480-455e-4c2d-aa68-e47d389e10f0",
+    "result": {
+      "artifactId": "f5b43c58-0dec-446a-9ab2-82d855214b8b",
+      "artifactVersion": 1,
+      "contentDigest": "sha256:6db88e4b09e66f68dceefe3a8c187573fd5faa146c7297ceba14f045d5122839",
+      "executionId": "ffc1e988-269d-4525-aa16-1d57a37a9eec",
+      "sourceRef": "agent-result-780474fc-8c34-451e-9841-d2630c5ad0ee"
+    },
+    "peerCall": {
+      "requestId": "6b0c20e7-dab5-4bc6-81bc-35f1a1905a29",
+      "phase": "received",
+      "receipt": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"receipts\":[{\"botId\":\"0bd26309-d386-4bb0-9c81-3bcf947a5856\",\"botName\":\"DSH 桌面\",\"outcome\":\"queued\",\"detail\":\"sent to \\\"@David · work\\\"; it runs after anything still running there\",\"requestId\":\"21cb5bad-4041-4a92-93ea-9719995db545\",\"threadId\":\"1b1a73ba-3a60-45a1-af6a-031402668d47\"}],\"message\":\"End your turn after sending all work. These actual teammates will reply and resume you automatically. Do not poll or wait.\"}"
+          }
+        ],
+        "isError": false
+      }
+    },
+    "snapshot": {
+      "state": "delivered",
+      "dispatchState": "completed",
+      "deliveryState": "claimed",
+      "artifactCount": 1,
+      "acceptanceCount": 0
+    }
+  },
+  {
+    "id": "49559f9b-2121-4d3a-a50c-7554583b0f73",
+    "startedAt": "2026-12-04T06:08:51.586Z",
+    "taskId": "T-009",
+    "deliveryId": "0eede0c5-b679-44e0-a3d7-d4f215632e54",
+    "dispatchId": "4cfc8b7e-8493-4975-878c-b32879c3897b",
+    "inputDigest": "sha256:0568949fea161712fb20b01a29344978d4b0e6a58089f162e092bbd12979c856",
+    "finished": true,
+    "sessionId": "8a2a523b-00dd-4026-b596-8454003dcbcb",
+    "result": {
+      "artifactId": "2f02ca1a-00be-4c9e-a4ba-020b8084df49",
+      "artifactVersion": 1,
+      "contentDigest": "sha256:4d982bcb0c57a18f83f0b38b430506dcd84f1443f5b648a40b5443021ee08d2f",
+      "executionId": "1285cbf2-87c1-423e-9c8e-ed1a163ba0aa",
+      "sourceRef": "agent-result-041d93d2-3cd5-4231-abd6-d8ea8d0d9382"
+    },
+    "peerCall": {
+      "requestId": null,
+      "phase": null,
+      "receipt": null
+    },
+    "snapshot": {
+      "state": "delivered",
+      "dispatchState": "completed",
+      "deliveryState": "claimed",
+      "artifactCount": 1,
+      "acceptanceCount": 0
+    }
+  }
+]

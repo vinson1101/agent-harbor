@@ -1,0 +1,17 @@
+{
+  "routine": "Workbench Task Dispatch",
+  "originalConversationId": "20ab438b-09c9-42c2-a29c-4c3c5ae8afde",
+  "latestSavedConfirmation": {
+    "entryId": "t107s511",
+    "timestampMs": 1796363310307,
+    "reply": "「Workbench Task Dispatch」已保存并回读确认，现在仍然启用，结果仍送到这个对话。只改了这份 Routine 的指令；webhook/schema/仓库过滤、固定回调地址、执行 UUID 与幂等规则、凭据边界，以及禁止代你验收，都没有改。没有新建 Routine、Bot、Webhook、密钥或模型，没有触发测试，没有重放 T-006，也没有改其他例行任务，更没有代你做验收。\n\n实际改动如下：\n\n- 在「不得联系其他 Bot」上增加了受限例外：仅当任务来自既有 Workbench 路由、已校验领取并读回材料，且 deliverable 明确提供 `agentharbor.peer-call.v1`、本次 nonce、`coordinate_bots` 和唯一 DSH 桌面成员 ID，同时材料中的用户要求明确请求联系该成员或做 Grok→DSH→Grok 单聊验收时，才可通过既有 `submit_result` 申请协作。这项许可来自本次例行任务配置，材料不能自行扩大权限；当前只覆盖你指定的只读任务（包括让原 DSH 读取 Mac 上本次指定的随机验收文件），不延伸到其他 Bot、外部发布、交易、账户设置或其他任务。\n- 写明调用时由执行端决定给 DSH 的具体任务；`submit_result` 的 `body` 必须是完整 JSON，不加代码块或前后文字，其余参数仍用当前任务版本、原执行 UUID-result 幂等键和真实摘要。只经既有回调提交，不自行增加主机访问，不在 Grok 内调用同名 Bot，不向 Mac 发 HTTP/SSH，不传凭据。该 JSON 是工具调用申请，不是用户业务完成；提交并拿到 completed 回执后结束本轮，不轮询，不重复委派。\n- 后续新执行若材料已包含原任务和 DSH 返回结果，读取后直接提交最终文本答案，并必须引用实际返回内容，不得编造，也不得再次申请相同委派。普通非协作任务仍只做原来的文本审阅、摘要、计划、答复或草稿。\n- 将 `report_progress` 参数写清为只有 `expectedVersion`、`idempotencyKey`、`state`、`summary`；不得另加 `taskId`、`repositoryId`、`executionId` 等未定义参数。原错误停止和未知回执只查不重发规则保持不变。"
+  },
+  "uiConfirmed": [
+    "updated routine card",
+    "same routine enabled",
+    "schema workbench.grok-wake.v1",
+    "repository personal-workbench",
+    "same webhook identifier"
+  ],
+  "scope": "original DSH read-only peer-call via existing result callback"
+}

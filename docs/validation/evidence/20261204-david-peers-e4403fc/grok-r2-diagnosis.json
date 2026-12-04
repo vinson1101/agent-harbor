@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "send-message",
+    "id": "t108s514",
+    "message": {
+      "type": "text",
+      "content": "先只读查找 T-007 那次失败 `submit_result` 的实际请求，确认 `arguments` 里各字段的名字和类型，尤其是 `body` 是字符串还是对象；看不到就不推测，也不会重放或重试 T-007。"
+    },
+    "timestampMs": 1796364179956,
+    "requestId": "181dd758-be0e-43d1-a39f-31c371490451",
+    "seq": 514
+  },
+  {
+    "kind": "event",
+    "id": "event-212202b0bf1f995207ec7a845e464ccf9d2cb097749c6ceb7e2794bc3c7cf3c4",
+    "event": {
+      "type": "automation-changed",
+      "action": "updated",
+      "automationId": "workbench-task-dispatch",
+      "automationName": "Workbench Task Dispatch"
+    },
+    "timestampMs": 1796364263242,
+    "requestId": "181dd758-be0e-43d1-a39f-31c371490451",
+    "seq": 515
+  },
+  {
+    "kind": "send-message",
+    "id": "t108s516",
+    "message": {
+      "type": "text",
+      "content": "查到了 T-007 那次失败 `submit_result` 的实际请求。外层是对象，只有 `action`（字符串，值为 `submit_result`）和 `arguments`（对象）。`arguments` 的字段是：`expectedVersion` 字符串，`idempotencyKey` 字符串，`summary` 字符串，`body` 是对象，不是字符串。`body` 这个对象里有 `schema`、`nonce`、`tool`、`arguments`。没有 `taskId`、`repositoryId`、`executionId` 或其他多余字段。服务器回的是 422，`INVALID_INPUT`：Unknown or invalid action arguments。\n\n问题就在 `body` 的类型：源码接口要求它是字符串，peer-call 应作为该字符串里的 JSON 文本，但这次直接把 peer-call 对象放进了 `arguments.body`。我没有重放或重试 T-007，也没有触发新验收。\n\n已在原 Routine 里只补了这一处，并回读确认仍然启用。现在写明：先 `JSON.stringify(peer)`，结果作为 `arguments.body` 字符串，再正常编码外层 HTTP JSON；`submit_result` 的 `arguments` 只含 `expectedVersion`、`idempotencyKey`（原执行 UUID-result）、`summary`、`body`（字符串）。peer-call 本身的 schema/nonce/tool/arguments 协议未改。webhook 过滤、回调地址、幂等与错误停止规则、凭据边界和禁止代验收都保持原样。"
+    },
+    "timestampMs": 1796364269278,
+    "requestId": "181dd758-be0e-43d1-a39f-31c371490451",
+    "seq": 516
+  }
+]

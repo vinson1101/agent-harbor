@@ -1,0 +1,255 @@
+{
+  "main_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/20261203-dsh-sessions-cf7d680.tar.gz",
+    "sha256": "a23b77ec60584e5a4589a3beb1e844fb26fa3a86147f9e7d2173ccea42299a8a",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/releases/20261203-dsh-sessions-cf7d680",
+    "manifest_sha256": "1af8c3a82d1b418105ceafb2a54539813fe60ef0317faa2d9c4f1662757a1aa4"
+  },
+  "dsh_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/dsh-connector-0.2.0-cf7d680.tar",
+    "sha256": "3042f2affbd955f0678f2ca6c8224d3f78430f6a59ed2e56fca2b95e78598949",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/dsh/releases/0.2.0-cf7d680",
+    "manifest_sha256": "74e1aa75f26c8853140b2c5b2df3b654e63dbae0d40357f6eac31f816c10a27b",
+    "source_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb"
+  },
+  "openclaw_artifact": {
+    "path": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/openclaw-fb4f415.tar",
+    "sha256": "8e82e9b724c42270ba136a359a25144a3526af69de77aa0ec71eb76c11543297",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/openclaw/releases/0.1.0-fb4f415",
+    "manifest_sha256": "2fc4f9bc3dcc097f96c37144d70ce3fa894e3fec85e20b1c7b80b3ac71bd9783",
+    "source": {
+      "source_repository": "/Users/vinson/.codex/worktrees/agent-harbor-pinchymeow-20261203",
+      "source_branch": "codex/pinchymeow-connector",
+      "source_commit": "fb4f415128aa2975ebc9a113b585296b5e03097f",
+      "base_commit": "cf7d6806b0d2759b0e3d6fb3731cdbd45c0cdacb",
+      "clean": true,
+      "version": "0.1.0",
+      "changed_paths": [
+        "scripts/openclaw-connector/README.md",
+        "scripts/openclaw-connector/connector.mjs",
+        "scripts/openclaw-connector/connector.test.mjs",
+        "scripts/openclaw-connector/verify-real.mjs"
+      ]
+    }
+  },
+  "cue_artifact": {
+    "source": "aea9c5311cfe9f985b6f27a9c9feb73385dc60de",
+    "base": "fb4f415128aa2975ebc9a113b585296b5e03097f",
+    "branch": "codex/cue-production",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-cue-production-20261204",
+    "clean": true,
+    "archive": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/cue-aea9c53.tar",
+    "sha256": "f1af8e9a0b27ab0601a724da7635da1ad70596e8661379112993147bb0ccfe17",
+    "release": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/cue/releases/0.2.0-aea9c53",
+    "manifest_sha256": "eeb6d529f489a3e0c09085c7512f56b503fc888b23818d552393637a4c2325d2"
+  },
+  "deployment_id": "20261204-david-peers-e4403fc",
+  "time": "2026-12-04T06:18:53.976081+00:00",
+  "environment": "Mac AgentHarbor + original David Grok route on openclaw-vps",
+  "上线版本": "David connector 0.2.1 / e4403fc; main unchanged cf7d680",
+  "上线原因": "User authorized native single-chat @ coordination and real Grok → DSH → Grok validation",
+  "previous_deployment": "20261204-david-8aa268f",
+  "source": {
+    "repository": "agent-harbor",
+    "worktree": "/Users/vinson/.codex/worktrees/agent-harbor-david-peers-20261204",
+    "branch": "codex/david-peer-communication",
+    "base": "a352d3ee3048059c40598d6c1f4ad6a1bc3752e1",
+    "codeCommit": "e4403fc5c05dd6bb27d0177a382e20467f3429a5",
+    "packagedFromCleanCommit": true,
+    "changedPaths": [
+      "scripts/david-connector/README.md",
+      "scripts/david-connector/connector.mjs",
+      "scripts/david-connector/connector.test.mjs",
+      "scripts/david-connector/fixture.mjs",
+      "scripts/david-connector/peer-protocol.mjs",
+      "scripts/david-connector/peer.test.mjs"
+    ],
+    "implementationBase": "4cf2e3f2ed76f7e7f588c48bcce3c923d8ddc4fa"
+  },
+  "david_artifact": {
+    "version": "0.2.1",
+    "source": "e4403fc5c05dd6bb27d0177a382e20467f3429a5",
+    "localRelease": "/Users/vinson/Library/Application Support/AgentHarbor/connectors/david/releases/0.2.1-e4403fc",
+    "remoteRelease": "/opt/agentharbor-david/releases/0.2.1-e4403fc",
+    "artifact": "/Users/vinson/Library/Application Support/AgentHarbor/artifacts/david-e4403fc.tar",
+    "sha256": "627745e810a77eea89d20d12501a9c3dd5c6656911949a167d3ca8a7039989f7",
+    "manifestSha256": "81042863d109e5d8444fc1958c3e8d767ed75afecdc4c4b22ac8ce424ae88cc7"
+  },
+  "verification": {
+    "isolatedTests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "nativePeerFixture": {
+      "passed": true,
+      "grokTurns": 2,
+      "peerCalls": 1,
+      "realModelCalls": 0
+    },
+    "originalRoutine": {
+      "sameRoutine": "workbench-task-dispatch",
+      "savedReadback": true,
+      "readOnlyDshExceptionAt": "2026-12-04T13:48:30+08:00",
+      "serializedBodyCorrectionAt": "2026-12-04T14:04:29+08:00"
+    },
+    "realAgentTrials": [
+      {
+        "taskId": "T-006",
+        "status": "failed",
+        "reason": "Original Routine forbade DSH communication",
+        "dshCalls": 0
+      },
+      {
+        "taskId": "T-007",
+        "status": "failed",
+        "reason": "body object violated string callback contract; 422 without artifact",
+        "dshCalls": 0
+      },
+      {
+        "taskIds": [
+          "T-008",
+          "T-009"
+        ],
+        "status": "passed",
+        "source": "e4403fc5c05dd6bb27d0177a382e20467f3429a5",
+        "nativePeerCalls": 1,
+        "dshCalls": 1,
+        "grokContinuations": 1,
+        "sameUserConversation": true,
+        "sameOriginalDshSession": true,
+        "restartReadback": true,
+        "elapsedSeconds": 369
+      }
+    ],
+    "evidenceSha256": {
+      "grok-r2-callback-failure.json": "e721d426232dc06999590bbdf67fdec27a821189883e7818bfef5e56976c3cdc",
+      "native-body-fixture.txt": "811279e4d523b87bd1f4b5e3bda5401b6b038796fe028e99a0529729111bb054",
+      "formal-evidence.json": "1d3684eb0b0f5798e791d420ad66dc150bb47d96fce0fd637da9b6921d661809",
+      "grok-r2-diagnosis.json": "bd74b362be00a099b22a9da0a21c0bc4d5fddd3c12dfe6b080c8e697eae94c2b",
+      "live-r3-evidence.json": "fda3f58eb944ffb90625299062d01bf39ef0f937f6635758b10ddb2f852b06a0",
+      "live-r2-evidence.json": "84e3fb6f94ffd37de574e7342d58cb7825566fe40beba8b936859a78680e1511",
+      "formal-install.json": "47c05ca0b420300df36cdbbb9520fb67c02686d82dd9412d6de88d3c10a904a0",
+      "grok-r3-native-replies.json": "bee8c084a2b56589261c3e6dc0d619d5cf2468cbdac848519b9545eb4910622c",
+      "remote-r3-receipts.json": "3bf56ecf78aff6c2198c359ca504a56ed75c60494ee10466e27c6e61bd328058",
+      "routine-update-evidence.json": "7bc27f84123fad154944e6b54dd7e5a00aae79f962852d903c4e48006dd03a7e",
+      "tests-body-contract.txt": "bb273ffa8522a9f93a56d7b9d6bd958bb35e79b744903ef24ebd81d9faab127f",
+      "remote-formal-receipts.json": "a91544a32a46397175cea8413cb01e3219fee81eaf3a8f7468578726552f1e1a"
+    },
+    "installed": {
+      "health": {
+        "app": "openmausbot",
+        "pid": 46426,
+        "static": true,
+        "capabilities": {
+          "guardedMessages": 1,
+          "guardedRequests": 1,
+          "guardedFullAccess": 1,
+          "guardedOnBehalfOf": 1
+        }
+      },
+      "memberCount": 5,
+      "onlyDavidScopeChanged": true,
+      "modelsPreserved": true,
+      "sourceCommit": "e4403fc5c05dd6bb27d0177a382e20467f3429a5",
+      "configSha256": "a425b782d7c4d62d597d7404b66147f2580c746545cdd1fa465901557ca34386",
+      "sshConfigSha256": "7f8ffe4df8ec149bc3d6bb81d41b9cae2ec660556326e478e0d1561ec85cacb6"
+    },
+    "formalAcceptance": {
+      "status": "passed",
+      "threadId": "f9bd6239-040a-4519-a769-e8aa1e4df3ed",
+      "davidId": "2e47a37d-b3cf-46c6-ba15-daffe3cdb6c0",
+      "dshId": "281b6f07-a856-4a31-bdfc-eda1cd070b18",
+      "nativePeerCalls": 1,
+      "dshCalls": 1,
+      "grokContinuations": 1,
+      "elapsedSeconds": 281,
+      "finalMessageId": "2684ece5-c0b0-47fa-ae26-bba16ea3793c",
+      "challengeSha256": "eb0cc2338f7819a64cb6c4f578fb2cf50e2147f3b2ff47ef6b15ef7a309eb7a9",
+      "browserRefreshReadback": true,
+      "nativeCardsObserved": [
+        "已发送给 DSH 桌面",
+        "DSH 桌面 已回复",
+        "已带着 DSH 桌面 的结果继续，正在查看"
+      ]
+    },
+    "installedHealth": {
+      "app": "openmausbot",
+      "pid": 46426,
+      "static": true,
+      "capabilities": {
+        "guardedMessages": 1,
+        "guardedRequests": 1,
+        "guardedFullAccess": 1,
+        "guardedOnBehalfOf": 1
+      }
+    },
+    "finalOperationalCheck": {
+      "memberCount": 5,
+      "busyMembers": 0,
+      "installedVersion": "0.2.1",
+      "formalTaskIds": [
+        "T-010",
+        "T-011"
+      ]
+    }
+  },
+  "data": {
+    "macBackup": "/Users/vinson/Library/Application Support/AgentHarbor/backups/20261204-david-peers-r3-e4403fc",
+    "remoteBackup": "/opt/agentharbor-david/backups/pre-peer-e4403fc-r3",
+    "trialState": "/var/lib/agentharbor-david/peer-trial-e4403fc-r3",
+    "businessStoresPreserved": true,
+    "formalState": "/var/lib/agentharbor-david/connector-state"
+  },
+  "headroom": {
+    "MacFilesystemUsedPercent": 49.05,
+    "MacFreeGiB": 471.93,
+    "VpsFilesystemUsedPercent": 83.86,
+    "VpsFreeGiB": 9.67,
+    "releaseBytes": 143360
+  },
+  "authorization": "User explicitly requested original single-chat @ communication and real Grok→DSH→Grok validation, then unlocked the Mac and sent the original Routine correction. Activated only the existing David connector and its one DSH tool grant; no push/merge, new model, API key, Bot, Routine, webhook, or Workbench service change.",
+  "status": {
+    "candidate": "original-agent isolated flow and completed restart readback passed",
+    "formal": "activated at 0.2.1 / e4403fc; original-agent full round trip passed",
+    "realAcceptance": "2 successful loops: 1 isolated original-agent + 1 installed; 2 earlier failed trials retained separately",
+    "userAcceptance": "pending"
+  },
+  "limitations": [
+    "Only the DSH target is enabled for outbound coordination.",
+    "Unknown native delivery receipt is not resent; manual reconciliation required.",
+    "Mac must stay online for native coordination and continuation.",
+    "Workbench execution task per Grok turn; native Runtime owns business-task lineage."
+  ],
+  "rollback": {
+    "procedure": "Settle active tasks first. Restore previous local David CLI and SSH config and original native-only toolScope through supported API. Restart only com.vinson.agentharbor. Preserve all new chats, task receipts and connector ledgers; do not overwrite databases from old backups.",
+    "oldSource": "8aa268f74565cfb633332b731cc7dd11bc2ad4d5"
+  },
+  "record_mirrors": [
+    "isolated source worktree docs/deployments",
+    "main worktree docs/deployments",
+    "Mac installed deployment-records",
+    "VPS /opt/agentharbor-david/deployment-records"
+  ],
+  "incidents": [
+    "T-006 policy mismatch and T-007 object/string mismatch preserved as failures; both paused without resend.",
+    "Original Routine updated in original Grok conversation, same webhook and model.",
+    "Native CUA screen capture failed after unlock; user sent diagnostic correction; original David saved and read back."
+  ],
+  "configuration": {
+    "configSha256": "aea9db42ea77cde74cd984025fd3a11d21c5ae917055795d45fd394164dfd8cd",
+    "sshConfigSha256": "7f8ffe4df8ec149bc3d6bb81d41b9cae2ec660556326e478e0d1561ec85cacb6",
+    "originalDshSessionId": "session-fa15594d-8a56-4424-b0a4-f0e74a60c674",
+    "allowedPeerIds": [
+      "281b6f07-a856-4a31-bdfc-eda1cd070b18"
+    ],
+    "unchangedMembersAndModels": true,
+    "sourcePins": {
+      "Workbench": "01c0c0f7123f1b1420a59159b6602c8aa40a980c",
+      "ATF": "17b133be4bf36b0ea77f5ad040bd7b1747a619ed"
+    },
+    "nodeLocal": "24.23.0",
+    "nodeRemote": "24.17.0",
+    "activationConfigSha256": "a425b782d7c4d62d597d7404b66147f2580c746545cdd1fa465901557ca34386",
+    "runtimeReadbackChange": "Native UI updated onboarding.hintsSeen during browser inspection; all other config apart from intended David CLI matches backup."
+  }
+}

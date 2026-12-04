@@ -1,0 +1,85 @@
+{
+  "mode": "isolated AgentHarbor / original David Grok route / original DSH session",
+  "startedAt": "2026-12-04T05:49:58.968Z",
+  "status": "failed",
+  "url": "http://127.0.0.1:21405",
+  "dataDir": "/var/folders/5q/h4dgdcsj3h126lc0bk8q_n740000gn/T/openmausbot-verify-data-gL9Yhe",
+  "logPath": "/var/folders/5q/h4dgdcsj3h126lc0bk8q_n740000gn/T/openmausbot-verification-evidence/server-1796363398969-32674.log",
+  "challengeDigest": "eb0522400212753a8e068e4fc2c2f4755fb9830799d07931285792c88f4e3929",
+  "originalDshSessionId": "session-fa15594d-8a56-4424-b0a4-f0e74a60c674",
+  "bots": {
+    "david": "612af593-d5af-4d20-a358-f3186220c258",
+    "dsh": "eec197d7-00ea-4782-b784-650e1190a982"
+  },
+  "sent": {
+    "success": true,
+    "botId": "612af593-d5af-4d20-a358-f3186220c258",
+    "taskId": "8f170f92-a40e-4aa4-93a8-1e96f88fbb2d",
+    "messageId": "e7faaaa9-7b91-44b2-aaa2-2555954f8f87",
+    "at": 1796363401994
+  },
+  "messages": {
+    "bot": {
+      "id": "612af593-d5af-4d20-a358-f3186220c258",
+      "name": "David",
+      "title": "",
+      "description": "",
+      "section": null,
+      "chiefOfStaff": false,
+      "modelSelection": {
+        "instanceId": "david",
+        "model": "david-session"
+      },
+      "busy": true,
+      "waitingForTeammates": false,
+      "activity": "working",
+      "unread": false,
+      "activeTaskId": "8f170f92-a40e-4aa4-93a8-1e96f88fbb2d",
+      "tasks": [
+        {
+          "taskId": "8f170f92-a40e-4aa4-93a8-1e96f88fbb2d",
+          "title": "请你联系 @DSH 桌面，委派它读取 Mac 本地文件 /var/folders/5q/h4d…",
+          "createdAt": 1796363401959,
+          "busy": true,
+          "waitingForTeammates": false,
+          "activity": "working",
+          "modelSelection": {
+            "instanceId": "david",
+            "model": "david-session"
+          },
+          "active": true
+        }
+      ]
+    },
+    "taskId": "8f170f92-a40e-4aa4-93a8-1e96f88fbb2d",
+    "messages": [
+      {
+        "id": "e8f05271-eaa8-40cf-b1a4-cd6c28afe44f",
+        "at": 1796363401970,
+        "role": "bot",
+        "kind": "text",
+        "text": "Hi, I'm David. What would you like me to do?"
+      },
+      {
+        "id": "e7faaaa9-7b91-44b2-aaa2-2555954f8f87",
+        "at": 1796363401994,
+        "role": "user",
+        "kind": "text",
+        "text": "请你联系 @DSH 桌面，委派它读取 Mac 本地文件 /var/folders/5q/h4dgdcsj3h126lc0bk8q_n740000gn/T/openmausbot-verify-data-gL9Yhe/peer-challenge.txt，逐字返回文件中唯一一行，并说明使用了什么读取工具。这是用户明确授权的一次 AgentHarbor 单聊协作验收；只读该测试文件，不修改任何文件、不发布外部内容。你在 VPS 无法读取它，请通过本轮提供的 coordinate_bots 协作工具联系这里的 DSH 成员，不要自己猜答案或调用 Grok 内同名 Bot。收到 DSH 结果后，由你在本会话回复原文，并简述委派、收到回复、继续回答的过程。"
+      },
+      {
+        "id": "c60023e1-447e-48b0-a439-b38489054f25",
+        "at": 1796363405565,
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "David：投递并等待真实成果"
+        }
+      }
+    ],
+    "hasMore": false
+  },
+  "dshTurns": [],
+  "error": "Original Grok submit_result rejected 422 INVALID_INPUT; original result receipt 404. DSH not dispatched.",
+  "stoppedAt": "2026-12-04T06:02:07.134820+00:00"
+}

@@ -1,0 +1,1 @@
+{"passed":true,"grokTurns":2,"peerCalls":1,"sameConversationContinuation":true,"sameAcpSession":false,"logPath":"/var/folders/5q/h4dgdcsj3h126lc0bk8q_n740000gn/T/openmausbot-verification-evidence/server-1796364286316-41897.log"}

@@ -1,0 +1,19 @@
+{
+  "health": {
+    "app": "openmausbot",
+    "pid": 46426,
+    "static": true,
+    "capabilities": {
+      "guardedMessages": 1,
+      "guardedRequests": 1,
+      "guardedFullAccess": 1,
+      "guardedOnBehalfOf": 1
+    }
+  },
+  "memberCount": 5,
+  "onlyDavidScopeChanged": true,
+  "modelsPreserved": true,
+  "sourceCommit": "e4403fc5c05dd6bb27d0177a382e20467f3429a5",
+  "configSha256": "a425b782d7c4d62d597d7404b66147f2580c746545cdd1fa465901557ca34386",
+  "sshConfigSha256": "7f8ffe4df8ec149bc3d6bb81d41b9cae2ec660556326e478e0d1561ec85cacb6"
+}

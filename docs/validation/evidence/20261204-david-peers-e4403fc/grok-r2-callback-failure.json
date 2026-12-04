@@ -1,0 +1,13 @@
+[
+  {
+    "kind": "send-message",
+    "id": "t107s512",
+    "message": {
+      "type": "text",
+      "content": "Workbench 任务 T-007 已领取并写了一条讨论，但成果没有提交成功。已按规则停止，没有改正参数，也没有重发。\n\n事件关卡通过：schema、仓库、端点都一致，当时有效期 2026-12-04 14:05:06（上海时间）尚未到期；GET 回来的仓库、任务、投递和调度编号也和事件一致。各步 HTTP 状态是：初次 GET 200（当时任务 assigned，调度 accepted），claim_task 200 且 completed，read_material 200，post_message 200 且 completed（已留下 1 条 discussion），submit_result 422（code=INVALID_INPUT，message=Unknown or invalid action arguments，retryable=false）。用原来的结果幂等键查询 get_request（storage action: result）得到 404（code=NOT_FOUND，message=Task operation not found，retryable=false），未见 completed 回执。最后一次 GET 是 200。\n\n最后看到的状态：任务 confirmed，投递 claimed，调度 running，成果 0 个，验收记录 0 条，讨论消息 1 条。材料符合只读 DSH 单聊验收条件，本来要在 submit_result 里提交 coordinate_bots 工具调用申请；因 422 且没有 completed 回执，按规则不再改正正文、不重发、也不再做后续写入。因此没有提交成果，也没有形成待你验收的 artifact。这不是业务任务完成，也尚未进入原生 DSH 执行。我没有代为验收，也没有重试这次提交。"
+    },
+    "timestampMs": 1796363673559,
+    "requestId": "69ff78ec-ae99-4779-aa8b-eeafb132ca50",
+    "seq": 512
+  }
+]
